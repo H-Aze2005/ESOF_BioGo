@@ -41,6 +41,8 @@ Business modeling in software development involves defining the product's vision
 
 ### Product Vision
 
+"Empower young minds to explore and protect biodiversity through a gamified mobile experience that makes learning about plants and ecosystems interactive, fun, and impactful."
+
 <!-- 
 Start by defining a clear and concise vision for your app, to help members of the team, contributors, and users into focusing their often disparate views into a concise, visual, and short textual form. 
 
