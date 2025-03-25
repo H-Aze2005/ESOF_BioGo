@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'home.dart';
+import 'signUpPage.dart';
 
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
@@ -47,7 +48,12 @@ class LoginPage extends StatelessWidget {
                     const SizedBox(width: 16),
                     TextButton(
                       onPressed: () {
-                        // Add your sign-up logic here
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SignUpPage(),
+                          ),
+                        );
                       },
                       child: Text(
                         'Sign Up',
