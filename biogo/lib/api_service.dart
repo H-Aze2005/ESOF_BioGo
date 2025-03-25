@@ -1,10 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 class ApiService {
-  final String apiUrl = 'https://my-api.plantnet.org/v2/identify/all?api-key=${dotenv.env['API_KEY']}';
+  final String apiUrl = 'https://my-api.plantnet.org/v2/identify/all?api-key=2b10PYt5tEwXxNUGuQQxIwj6N';
 
   Future<String> identifyPlant(File imageFile) async {
     var request = http.MultipartRequest('POST', Uri.parse(apiUrl));
