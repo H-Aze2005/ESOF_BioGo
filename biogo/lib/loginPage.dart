@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'home.dart';
 import 'signUpPage.dart';
 
 class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
+  final TextEditingController _usernameController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +70,7 @@ class LoginPage extends StatelessWidget {
                   ],
                 ),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly, 
                   children: [
                     Container(
                       width: MediaQuery.of(context).size.width * 0.4,
@@ -82,6 +86,7 @@ class LoginPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 32),
                 TextField(
+                  controller: _usernameController,
                   decoration: InputDecoration(
                     labelText: 'Username',
                     border: OutlineInputBorder(
@@ -93,6 +98,7 @@ class LoginPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 TextField(
+                  controller: _passwordController,
                   obscureText: true,
                   decoration: InputDecoration(
                     labelText: 'Password',
@@ -135,11 +141,52 @@ class LoginPage extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10.0),
                   ),
                   child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const Home()),
-                      );
+                    onPressed: () async {
+                      try {
+                          // Get the username from the TextField
+                          final username = _usernameController.text.trim();
+                          final password = _passwordController.text.trim(); // Replace with a password TextField if needed
+
+                          // Query Firestore to find the email associated with the username
+                          final querySnapshot = await FirebaseFirestore.instance
+                              .collection('users')
+                              .where('username', isEqualTo: username)
+                              .get();
+
+                          if (querySnapshot.docs.isNotEmpty) {
+                            // Get the user document
+                            final userDoc = querySnapshot.docs.first;
+
+                            // Extract the uid from the document
+                            final uid = userDoc.data()['uid'];
+
+                            // Debug: Print the fetched uid
+                            print('UID found for username $username: $uid');
+
+                            // Authenticate the user with Firebase Authentication
+                            UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+                              email: FirebaseAuth.instance.currentUser?.email ?? '',
+                              password: password,
+                            );
+
+                            // Navigate to the Home screen
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => Home()),
+                            );
+                          } else {
+                            // No user found with the provided username
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('No user found for the username: $username')),
+                            );
+                          }
+                        } on FirebaseAuthException catch (e) {
+                        if (e.code == 'user-not-found') {
+                          print('No user found for that email.');
+                        } else if (e.code == 'wrong-password') {
+                          print('Wrong password provided for that user.');
+                        }
+                      }
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
