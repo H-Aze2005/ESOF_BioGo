@@ -98,6 +98,110 @@ At the end, it is good to add a rough indication of the value of the user story 
 
 -->
 
+1. **Plant Identification & Record Keeping**  
+ "As a user, I want to photograph plants to identify them, as well as being able to store my findings in an organized personal collection, complete with photos, dates, and locations."
+
+2. **Learning About Plant Species**  
+ "As a user, I want to learn detailed information about plant species, including their names, descriptions, uses, ecological significance, and conservation status using AI language model."
+
+3. **Interactive Map for Findings**  
+ "As a user, I want to view my findings on an interactive map with pins representing locations. When zoomed in, I can see detailed information about the plant, and when zoomed out, I see summary clusters."
+
+4. **Account Creation & Sync**  
+ "As a user, I want to create an account to sync my activity across devices, access my personalized collection, and participate in community features like leaderboards."
+
+5. **Gamification & Scorin**  
+ "As a user, I want to earn points for discovering unique plant species and rise in the community leaderboard. Points should be based on plant rarity and discovery frequency to reward engagement and exploration."
+
+6. **Profile Customization**  
+ "As a user, I want to personalize my profile by updating my picture, username, email, and password, so I feel more connected to my app experience."
+
+#### User Interface Mockup
+
+<p align="center" justify="center">
+  <img src="documentation/Mockups.png">
+</p>
+
+#### Acceptance Tests
+
+
+```gherkin
+Feature: Plant Identification & Record Keeping
+User should be able to photograph plants, identify them, and save findings in a personal collection.
+
+Scenario: User identifies and saves a plant finding
+- Given I expect the user opens the plant identification screen
+- And I expect the user captures a photo of a plant
+- When the user saves the identified plant to their collection
+- Then the plant should appear in the user’s personal collection with its details
+```
+
+```gherkin
+Feature: Learning About Plant Species
+User should be able to learn about plants, including their detailed information.
+
+Scenario: User searches for and views plant information
+- Given I expect the user opens the plant learning screen
+- And I expect the user searches for a specific plant (e.g., "Oak Tree")
+- When the user selects a plant from the search results
+- Then the detailed information about the plant should be displayed
+```
+
+```gherkin
+Feature: Interactive Map for Findings
+User should be able to view findings on an interactive map.
+
+Scenario: User views their findings on the map
+- Given I expect the user navigates to the interactive map screen
+- And the map displays pins for all recorded findings
+- When the user taps on a map pin
+- Then detailed information about the selected plant should appear
+
+Scenario: User views summary clusters on the map
+- Given the user is on the interactive map screen
+- And the map is zoomed out
+- When the map clusters pins into summary groups
+- Then each cluster should display the number of findings it represents
+```
+
+```gherkin
+Feature: Account Creation & Sync
+User should be able to create an account and sync their data.
+
+Scenario: User creates an account successfully
+- Given I expect the user navigates to the sign-up screen
+- And the user provides valid email and password information
+- When the user submits the form
+- Then the account should be created, and the user should see a welcome screen
+```
+
+```gherkin
+Feature: Gamification & Scoring
+User should earn points for discovering unique plant species and rise in the leaderboard.
+
+Scenario: User earns points for a new discovery
+- Given the user identifies a new plant species
+- When the plant is saved to their collection
+- Then the user’s score should increase based on the plant's rarity
+
+Scenario: User views their leaderboard rank
+- Given the user navigates to the leaderboard screen
+- When the leaderboard is displayed
+- Then the user’s rank and total points should be visible
+```
+
+```gherkin
+Feature: Profile Customization
+User should be able to personalize their profile.
+
+Scenario: User updates profile details
+- Given the user navigates to the profile screen
+- And the user updates their profile picture, username, or email
+- When the user saves the changes
+- Then the updated profile information should be displayed
+```
+
+
 ### Domain model
 
 <!-- 
