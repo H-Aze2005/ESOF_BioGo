@@ -201,6 +201,35 @@ Scenario: User updates profile details
 - Then the updated profile information should be displayed
 ```
 
+#### Value and Effort
+
+#### Must-Have Features:  
+**Plant Identification & Record Keeping**
+- Value: This is the core functionality of the app, enabling users to identify plants and store their findings. It directly fulfills the primary purpose of the app.
+- Effort: Medium to High. Requires integration of a plant identification API, database for record storage, and user interface design (8).
+
+**Interactive Map for Findings**
+- Value: Provides users with a visual way to track and revisit their discoveries. Enhances user experience and engagement.
+- Effort: High. Requires map integration (e.g., Google Maps or Mapbox), clustering logic, and dynamic data rendering (8).
+
+**Account Creation & Sync**
+- Value: Ensures data persistence and cross-device accessibility. Enables personalized experiences and community participation.
+- Effort: Medium to High. Requires backend support for account creation, authentication, and data syncing (5).
+
+#### Should-Have Features:
+**Learning About Plant Species**
+- Value: Adds educational value to the app, making it more engaging for users who want to deepen their knowledge.
+- Effort: Medium. Involves querying an AI or database for plant-related information and presenting it in a user-friendly format (8).
+
+**Gamification & Scoring**
+- Value: Boosts user retention and motivation by encouraging exploration and competition.
+- Effort: Medium. Requires a scoring system, leaderboard logic, and rarity-based calculations.
+
+#### Could-Have Features:
+**Profile Customization**
+- Value: Allows users to personalize their experience, fostering a stronger emotional connection with the app.
+- Effort: Low to Medium. Requires basic UI updates and database adjustments for profile settings.
+
 
 ### Domain model
 
