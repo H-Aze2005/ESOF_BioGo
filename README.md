@@ -300,7 +300,7 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
-- The current vertical prototype consists of a simple Login and Sign Up screen, lacking any kind of verification, and an temporary page where the user is capable of submitting image files from the phone's camera roll to the PlantNet API, which then returns the plant's name if a plant was identified in the submitted photo.
+- The current vertical prototype consists of a simple Login and Sign Up screen, lacking any kind of verification on or functionality on the sign up page, but already having a functional firebase user verification, and an temporary page where the user is capable of submitting image files from the phone's camera roll to the PlantNet API, which then returns the plant's name if a plant was identified in the submitted photo.
 
 <p align="center" justify="center">
   <img src="documentation/Vertical Prototype.gif" width="200px">
