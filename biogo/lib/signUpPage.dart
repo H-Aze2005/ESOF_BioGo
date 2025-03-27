@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'home.dart';
+import 'package:biogo/main.dart';
 import 'loginPage.dart';
 
 class SignUpPage extends StatelessWidget {
@@ -140,7 +140,7 @@ class SignUpPage extends StatelessWidget {
                     onPressed: () {
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (context) => Home()),
+                        MaterialPageRoute(builder: (context) => MainScreen()),
                       );
                     },
                     style: ElevatedButton.styleFrom(
