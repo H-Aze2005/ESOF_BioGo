@@ -4,10 +4,17 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'home.dart';
 import 'signUpPage.dart';
 
-class LoginPage extends StatelessWidget {
+class LoginPage extends StatefulWidget {
+  @override
+  _LoginPageState createState() => _LoginPageState();
+}
+
+class _LoginPageState extends State<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
+  Color userInput = Colors.transparent;
+  Color passwordInput = Colors.transparent;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +98,21 @@ class LoginPage extends StatelessWidget {
                     labelText: 'Username',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide(color: userInput, width: 2.0),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide(
+                        color: userInput, // Border color when the field is not focused
+                        width: 2.0,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide(
+                        color: userInput, // Border color when the field is focused
+                        width: 2.0,
+                      ),
                     ),
                     filled: true,
                     fillColor: Colors.white,
@@ -104,6 +126,21 @@ class LoginPage extends StatelessWidget {
                     labelText: 'Password',
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide(color: userInput, width: 2.0),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide(
+                        color: userInput, // Border color when the field is not focused
+                        width: 2.0,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10.0),
+                      borderSide: BorderSide(
+                        color: userInput, // Border color when the field is focused
+                        width: 2.0,
+                      ),
                     ),
                     filled: true,
                     fillColor: Colors.white,
@@ -169,6 +206,11 @@ class LoginPage extends StatelessWidget {
                               password: password,
                             );
 
+                            setState(() {
+                              userInput = Colors.transparent; // Update border color
+                              passwordInput = Colors.transparent;
+                            });
+
                             // Navigate to the Home screen
                             Navigator.push(
                               context,
@@ -176,6 +218,9 @@ class LoginPage extends StatelessWidget {
                             );
                           } else {
                             // No user found with the provided username
+                            setState(() {
+                              userInput = Colors.red; // Update border color
+                            });
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('No user found for the username: $username')),
                             );
@@ -185,6 +230,9 @@ class LoginPage extends StatelessWidget {
                           print('No user found for that email.');
                         } else if (e.code == 'wrong-password') {
                           print('Wrong password provided for that user.');
+                          setState(() {
+                            passwordInput = Colors.red; // Update border color
+                          });
                         }
                       }
                     },
