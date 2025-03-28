@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'loginPage.dart';
+import 'home.dart';
+import 'map.dart';
+import 'camera.dart';
+import 'ranking.dart';
+import './widgets/bottom_menu.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +23,51 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginPage(),
+      home: LoginPage(), // Start with login
+    );
+  }
+}
+
+// The main app with navigation
+class MainScreen extends StatefulWidget {
+  @override
+  _MainScreenState createState() => _MainScreenState();
+}
+
+class _MainScreenState extends State<MainScreen> {
+  int _selectedIndex = 0;
+
+  final List<Widget> _pages = [
+    Home(),  
+    CameraPage(),
+    MapPage(),
+    RankingPage(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        children: [
+          IndexedStack(
+            index: _selectedIndex,
+            children: _pages,
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: MenuWidget(
+              selectedIndex: _selectedIndex,
+              onItemSelected: _onItemTapped,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

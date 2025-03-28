@@ -1,7 +1,7 @@
+import 'package:biogo/main.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'home.dart';
 import 'signUpPage.dart';
 
 class LoginPage extends StatefulWidget {
@@ -214,7 +214,7 @@ class _LoginPageState extends State<LoginPage> {
                             // Navigate to the Home screen
                             Navigator.push(
                               context,
-                              MaterialPageRoute(builder: (context) => Home()),
+                              MaterialPageRoute(builder: (context) => MainScreen()),
                             );
                           } else {
                             // No user found with the provided username
