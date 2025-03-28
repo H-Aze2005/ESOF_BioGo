@@ -303,7 +303,7 @@ At this phase, instead of a complete user story, you can simply implement a smal
 - The current vertical prototype consists of a simple Login and Sign Up screen, lacking any kind of verification on or functionality on the sign up page, but already having a functional firebase user verification, and an temporary page where the user is capable of submitting image files from the phone's camera roll to the PlantNet API, which then returns the plant's name if a plant was identified in the submitted photo.
 
 <p align="center" justify="center">
-  <img src="documentation/VerticalPrototype.gif" width="200px">
+  <img src="documentation/VerticalPrototype2.gif" width="200px">
 </p>
 
 ## Project management
