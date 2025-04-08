@@ -24,61 +24,61 @@ class _HomeState extends State<Home> {
   }
 
   Future<void> _fetchUsername() async {
-  try {
-    // Get the current user's ID from Firebase Authentication
-    final user = FirebaseAuth.instance.currentUser;
+    try {
+      // Get the current user's ID from Firebase Authentication
+      final user = FirebaseAuth.instance.currentUser;
 
-    if (user != null) {
-      // Debug: Print the UID of the logged-in user
-      print('Logged-in user UID: ${user.uid}');
+      if (user != null) {
+        // Debug: Print the UID of the logged-in user
+        print('Logged-in user UID: ${user.uid}');
 
-      // Query Firestore for the document where the uid field matches the logged-in user's UID
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .where('uid', isEqualTo: user.uid)
-          .get();
+        // Query Firestore for the document where the uid field matches the logged-in user's UID
+        final querySnapshot = await FirebaseFirestore.instance
+            .collection('users')
+            .where('uid', isEqualTo: user.uid)
+            .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        // Get the first document from the query result
-        final userDoc = querySnapshot.docs.first;
+        if (querySnapshot.docs.isNotEmpty) {
+          // Get the first document from the query result
+          final userDoc = querySnapshot.docs.first;
 
-        // Debug: Print the fetched document data
-        print('User document data: ${userDoc.data()}');
+          // Debug: Print the fetched document data
+          print('User document data: ${userDoc.data()}');
 
-        // Extract the username field
-        final username = userDoc.data()['username'];
-        if (username != null) {
-          setState(() {
-            _username = username; // Set the username
-          });
+          // Extract the username field
+          final username = userDoc.data()['username'];
+          if (username != null) {
+            setState(() {
+              _username = username; // Set the username
+            });
+          } else {
+            print('Username field is missing in the document.');
+            setState(() {
+              _username = 'No Username'; // Default to 'No Username' if the field is missing
+            });
+          }
         } else {
-          print('Username field is missing in the document.');
+          // Debug: No document found for the given UID
+          print('No document found for UID: ${user.uid}');
           setState(() {
-            _username = 'No Username'; // Default to 'No Username' if the field is missing
+            _username = 'Guest'; // Default to 'Guest' if no matching document exists
           });
         }
       } else {
-        // Debug: No document found for the given UID
-        print('No document found for UID: ${user.uid}');
+        // Debug: No user is logged in
+        print('No user is logged in.');
         setState(() {
-          _username = 'Guest'; // Default to 'Guest' if no matching document exists
+          _username = 'Guest'; // Default to 'Guest' if no user is logged in
         });
       }
-    } else {
-      // Debug: No user is logged in
-      print('No user is logged in.');
+    } catch (e) {
+      // Debug: Print the error
+      print('Error fetching username: $e');
       setState(() {
-        _username = 'Guest'; // Default to 'Guest' if no user is logged in
+        _username = 'Error'; // Display 'Error' if something goes wrong
       });
     }
-  } catch (e) {
-    // Debug: Print the error
-    print('Error fetching username: $e');
-    setState(() {
-      _username = 'Error'; // Display 'Error' if something goes wrong
-    });
   }
-}
 
   Future<void> _pickImage() async {
     final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
@@ -88,10 +88,57 @@ class _HomeState extends State<Home> {
         _image = File(pickedFile.path);
       });
 
+      // Identify the plant
       String result = await _apiService.identifyPlant(_image!);
+
+      // Save the result to Firestore
+      await _savePlantFinding(result);
+
       setState(() {
         _result = result;
       });
+    }
+  }
+
+  Future<void> _savePlantFinding(String plantName) async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) {
+        print("No user logged in.");
+        return;
+      }
+
+      final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
+      final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+
+      // Check if plant already exists in the database
+      QuerySnapshot plantQuery = await plantSpeciesRef.where('scientificName', isEqualTo: plantName).get();
+
+      String plantSpeciesId;
+      if (plantQuery.docs.isNotEmpty) {
+        // If the plant exists, get its ID
+        plantSpeciesId = plantQuery.docs.first.id;
+      } else {
+        // If not, create a new plant species entry
+        DocumentReference newPlant = await plantSpeciesRef.add({
+          'scientificName': plantName,
+          'commonName': "Unknown", // You can enhance this with an API
+          'description': "No description available."
+        });
+        plantSpeciesId = newPlant.id;
+      }
+
+      // Save the user's plant finding
+      await plantFindingsRef.add({
+        'userId': user.uid,
+        'plantSpeciesId': plantSpeciesId,
+        'findingLocation': 'Unknown', // You can allow users to enter this
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      print("Plant finding saved successfully!");
+    } catch (e) {
+      print("Error saving plant finding: $e");
     }
   }
 
