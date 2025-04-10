@@ -1,0 +1,6 @@
+class Tags {
+  static const String logo = 'logo';
+  static const String logSign = 'logSign';
+  static const String logButton = 'logButton';
+  static const String logPass = 'logPass';
+}
