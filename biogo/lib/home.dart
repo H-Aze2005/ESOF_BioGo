@@ -237,7 +237,7 @@ class _HomeState extends State<Home> {
                 Text(_result),
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.all(12.0),
+                    padding: const EdgeInsets.only(top: 12.0, bottom: 85.0, left: 12.0, right: 12.0),
                     child: GridView.builder(
                       itemCount: _userSpecies.length,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
