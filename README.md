@@ -343,6 +343,14 @@ You can find below information and references related with the project managemen
   <img src="documentation/Sprint_1_End.png">
 </p>
 
+In this sprint, we weren't able to finish all the issues in the backlog, mainly due to merge problems and issue dependencies.
+
+For the following sprints, we'll take more precautions to avoid this problem, such as:
+
+- Issues that depend on one another, try to assign them to the same person if not possible create a midpoint deadline;
+- Try to have the product ready two days before the sprint ends;
+- Spend the last two days testing the product.
+
 ### Sprint 2
 
 ### Sprint 3
