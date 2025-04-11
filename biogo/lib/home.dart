@@ -194,6 +194,7 @@ class _HomeState extends State<Home> {
         'timestamp': FieldValue.serverTimestamp(),
       });
 
+      _fetchUserSpecies();
       print("Plant finding saved successfully!");
     } catch (e) {
       print("Error saving plant finding: $e");
@@ -226,15 +227,17 @@ class _HomeState extends State<Home> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 _image == null
-                    ? Text('No image selected.')
-                    : Image.file(_image!),
-                SizedBox(height: 20),
+                  ? Text('No image selected.')
+                  : SizedBox(
+                      height: 150,
+                      child: Image.file(_image!, fit: BoxFit.cover),
+                    ),
                 ElevatedButton(
                   onPressed: _pickImage,
                   child: Text('Pick Image'),
                 ),
-                SizedBox(height: 20),
                 Text(_result),
+                SizedBox(height: 10),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsets.only(top: 12.0, bottom: 85.0, left: 12.0, right: 12.0),
