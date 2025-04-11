@@ -23,15 +23,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.android:
         return android;
       case TargetPlatform.iOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
         return windows;
       case TargetPlatform.linux:
@@ -52,6 +46,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '598928259822',
     projectId: 'biogo-a6024',
     authDomain: 'biogo-a6024.firebaseapp.com',
+    databaseURL: 'https://biogo-a6024-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'biogo-a6024.firebasestorage.app',
     measurementId: 'G-2BVRGQBP1J',
   );
@@ -61,6 +56,7 @@ class DefaultFirebaseOptions {
     appId: '1:598928259822:android:03ae81e4ba0c9056d411ff',
     messagingSenderId: '598928259822',
     projectId: 'biogo-a6024',
+    databaseURL: 'https://biogo-a6024-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'biogo-a6024.firebasestorage.app',
   );
 
@@ -70,7 +66,29 @@ class DefaultFirebaseOptions {
     messagingSenderId: '598928259822',
     projectId: 'biogo-a6024',
     authDomain: 'biogo-a6024.firebaseapp.com',
+    databaseURL: 'https://biogo-a6024-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'biogo-a6024.firebasestorage.app',
     measurementId: 'G-Y5X1B1RT92',
   );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyBylno_jz5aEHBY5GWrcmyxdgGWQgtGx4g',
+    appId: '1:598928259822:ios:7cbeca41a735759dd411ff',
+    messagingSenderId: '598928259822',
+    projectId: 'biogo-a6024',
+    databaseURL: 'https://biogo-a6024-default-rtdb.europe-west1.firebasedatabase.app',
+    storageBucket: 'biogo-a6024.firebasestorage.app',
+    iosBundleId: 'com.example.biogo',
+  );
+
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyBylno_jz5aEHBY5GWrcmyxdgGWQgtGx4g',
+    appId: '1:598928259822:ios:7cbeca41a735759dd411ff',
+    messagingSenderId: '598928259822',
+    projectId: 'biogo-a6024',
+    databaseURL: 'https://biogo-a6024-default-rtdb.europe-west1.firebasedatabase.app',
+    storageBucket: 'biogo-a6024.firebasestorage.app',
+    iosBundleId: 'com.example.biogo',
+  );
+
 }

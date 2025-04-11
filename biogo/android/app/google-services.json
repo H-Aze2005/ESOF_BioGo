@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "598928259822",
+    "firebase_url": "https://biogo-a6024-default-rtdb.europe-west1.firebasedatabase.app",
+    "project_id": "biogo-a6024",
+    "storage_bucket": "biogo-a6024.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:598928259822:android:03ae81e4ba0c9056d411ff",
+        "android_client_info": {
+          "package_name": "com.example.biogo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkyepFxSTKvvZkJARBxSvkbGJPVFAzUAU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
