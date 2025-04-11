@@ -14,6 +14,7 @@ class _HomeState extends State<Home> {
   File? _image;
   String _result = '';
   String _username = '';
+  List<Map<String, dynamic>> _userSpecies = [];
 
   final ApiService _apiService = ApiService();
 
@@ -21,6 +22,7 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
     _fetchUsername(); // Fetch the username when the page initializes
+    _fetchUsername().then((_) => _fetchUserSpecies());
   }
 
   Future<void> _fetchUsername() async {
@@ -77,6 +79,38 @@ class _HomeState extends State<Home> {
       setState(() {
         _username = 'Error'; // Display 'Error' if something goes wrong
       });
+    }
+  }
+
+  Future<void> _fetchUserSpecies() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null) return;
+
+      final findingsSnapshot = await FirebaseFirestore.instance
+          .collection('plantFindings')
+          .where('userId', isEqualTo: user.uid)
+          .get();
+
+      List<Map<String, dynamic>> speciesList = [];
+
+      for (var findingDoc in findingsSnapshot.docs) {
+        final speciesId = findingDoc['plantSpeciesId'];
+        final speciesDoc = await FirebaseFirestore.instance
+            .collection('plantSpecies')
+            .doc(speciesId)
+            .get();
+
+        if (speciesDoc.exists) {
+          speciesList.add(speciesDoc.data()!);
+        }
+      }
+
+      setState(() {
+        _userSpecies = speciesList;
+      });
+    } catch (e) {
+      print('Error fetching user species: $e');
     }
   }
 
@@ -177,6 +211,81 @@ class _HomeState extends State<Home> {
                 ),
                 SizedBox(height: 20),
                 Text(_result),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12.0),
+                    child: GridView.builder(
+                      itemCount: _userSpecies.length,
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 3 / 4,
+                      ),
+                      itemBuilder: (context, index) {
+                        final plant = _userSpecies[index];
+                        return Container(
+                          decoration: BoxDecoration(
+                            color: const Color.fromARGB(255, 255, 255, 255),
+                            borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color.fromRGBO(48, 123, 221, 0.2),
+                                blurRadius: 6,
+                                offset: Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              // Placeholder image
+                              Container(
+                                height: 160,
+                                decoration: BoxDecoration(
+                                  color: Colors.green.shade200,
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                child: Center(
+                                  child: Icon(
+                                    Icons.image,
+                                    size: 48,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                              // Plant info
+                              Padding(
+                                padding: const EdgeInsets.all(12.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      plant['commonName'] ?? 'Unknown',
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    SizedBox(height: 6),
+                                    Text(
+                                      plant['scientificName'] ?? '',
+                                      style: TextStyle(
+                                        fontStyle: FontStyle.italic,
+                                        fontSize: 13,
+                                        color: Colors.grey[700],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
