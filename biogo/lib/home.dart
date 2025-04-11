@@ -4,6 +4,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:io';
 import 'api_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:uuid/uuid.dart'; // For generating unique image names
+import 'package:google_fonts/google_fonts.dart';
 
 class Home extends StatefulWidget {
   @override
@@ -95,6 +98,7 @@ class _HomeState extends State<Home> {
       List<Map<String, dynamic>> speciesList = [];
 
       for (var findingDoc in findingsSnapshot.docs) {
+        final findingData = findingDoc.data();
         final speciesId = findingDoc['plantSpeciesId'];
         final speciesDoc = await FirebaseFirestore.instance
             .collection('plantSpecies')
@@ -102,7 +106,17 @@ class _HomeState extends State<Home> {
             .get();
 
         if (speciesDoc.exists) {
-          speciesList.add(speciesDoc.data()!);
+          final speciesData = speciesDoc.data()!;
+
+          // Merge species data with image URL and other fields from finding
+          final mergedData = {
+            ...speciesData,
+            'imageUrl': findingData['imageUrl'], // 🔥 from finding
+            'findingId': findingDoc.id,
+            'timestamp': findingData['timestamp'],
+          };
+
+          speciesList.add(mergedData);
         }
       }
 
@@ -162,11 +176,21 @@ class _HomeState extends State<Home> {
         plantSpeciesId = newPlant.id;
       }
 
+      // Upload image to Firebase Storage
+      final uuid = Uuid().v4(); // Unique name for image
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('plant_images/${user.uid}/$uuid.jpg');
+
+      await storageRef.putFile(_image!);
+      final imageUrl = await storageRef.getDownloadURL();
+
       // Save the user's plant finding
       await plantFindingsRef.add({
         'userId': user.uid,
         'plantSpeciesId': plantSpeciesId,
-        'findingLocation': 'Unknown', // You can allow users to enter this
+        'imageUrl': imageUrl,
+        'findingLocation': 'Unknown',
         'timestamp': FieldValue.serverTimestamp(),
       });
 
@@ -224,9 +248,11 @@ class _HomeState extends State<Home> {
                       ),
                       itemBuilder: (context, index) {
                         final plant = _userSpecies[index];
+                        final imageUrl = plant['imageUrl'];
+
                         return Container(
                           decoration: BoxDecoration(
-                            color: const Color.fromARGB(255, 255, 255, 255),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
@@ -239,40 +265,46 @@ class _HomeState extends State<Home> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              // Placeholder image
-                              Container(
-                                height: 160,
-                                decoration: BoxDecoration(
-                                  color: Colors.green.shade200,
-                                  borderRadius: BorderRadius.circular(16),
-                                ),
-                                child: Center(
-                                  child: Icon(
-                                    Icons.image,
-                                    size: 48,
-                                    color: Colors.white,
-                                  ),
+                              // Image
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: AspectRatio(
+                                  aspectRatio: 1, // ensures the image is square
+                                  child: imageUrl != null
+                                      ? Image.network(
+                                          imageUrl,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Container(
+                                          color: Colors.green.shade200,
+                                          child: Center(
+                                            child: Icon(
+                                              Icons.image,
+                                              size: 48,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        ),
                                 ),
                               ),
                               // Plant info
                               Padding(
-                                padding: const EdgeInsets.all(12.0),
+                                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       plant['commonName'] ?? 'Unknown',
-                                      style: TextStyle(
+                                      style: GoogleFonts.montserrat(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 16,
+                                        fontSize: 18,
                                       ),
                                     ),
-                                    SizedBox(height: 6),
                                     Text(
                                       plant['scientificName'] ?? '',
-                                      style: TextStyle(
+                                      style: GoogleFonts.montserrat(
                                         fontStyle: FontStyle.italic,
-                                        fontSize: 13,
+                                        fontSize: 11,
                                         color: Colors.grey[700],
                                       ),
                                     ),
