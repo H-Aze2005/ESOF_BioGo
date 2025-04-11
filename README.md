@@ -339,6 +339,9 @@ You can find below information and references related with the project managemen
   <img src="documentation/Sprint_1_Beginning.png">
 </p>
 
+<p align="center" justify="center">
+  <img src="documentation/Sprint_1_End.png">
+</p>
 ### Sprint 2
 
 ### Sprint 3
