@@ -23,7 +23,7 @@ class _HomeState extends State<Home> {
     _fetchUsername(); // Fetch the username when the page initializes
   }
 
-  Future<void> _fetchUsername() async {
+Future<void> _fetchUsername() async {
   try {
     // Get the current user's ID from Firebase Authentication
     final user = FirebaseAuth.instance.currentUser;
@@ -32,21 +32,18 @@ class _HomeState extends State<Home> {
       // Debug: Print the UID of the logged-in user
       print('Logged-in user UID: ${user.uid}');
 
-      // Query Firestore for the document where the uid field matches the logged-in user's UID
-      final querySnapshot = await FirebaseFirestore.instance
+      // Fetch the document directly by UID
+      final userDoc = await FirebaseFirestore.instance
           .collection('users')
-          .where('uid', isEqualTo: user.uid)
+          .doc(user.uid)
           .get();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        // Get the first document from the query result
-        final userDoc = querySnapshot.docs.first;
-
+      if (userDoc.exists) {
         // Debug: Print the fetched document data
         print('User document data: ${userDoc.data()}');
 
         // Extract the username field
-        final username = userDoc.data()['username'];
+        final username = userDoc.data()?['username'];
         if (username != null) {
           setState(() {
             _username = username; // Set the username
@@ -79,7 +76,6 @@ class _HomeState extends State<Home> {
     });
   }
 }
-
   Future<void> _pickImage() async {
     final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
 
