@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] - 2025-04-11
+### Added
+- Camera page accessing the devices existing cameras with working flash (when existent)
+- Can cycle through all available cameras
+- Can take up to 5 photos
+
 ## [1.0.1] - 2025-04-11
 ### Added
 - Sign Up logic working, with functional firebase authentication through username instead of email.
