@@ -13,6 +13,7 @@ class _CameraPageState extends State<CameraPage> {
   List<CameraDescription> _cameras = [];
   CameraController? _controller;
   bool isFlashOn = false;
+  bool displayGallery = false;
   int selectedCameraIndex = 0;
   List<XFile> photoGallery = [];
 
@@ -52,7 +53,6 @@ class _CameraPageState extends State<CameraPage> {
       photoGallery.add(file);
     });
   }
-
 
   void _submitPhotos() {
     // for now, just delete them
@@ -137,59 +137,63 @@ class _CameraPageState extends State<CameraPage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         // Photo Gallery
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            if (photoGallery.isNotEmpty)
-                              Container(
-                                width: 70,
-                                height: 70,
-                                decoration: BoxDecoration(
-                                  border: Border.all(color: Colors.white, width: 2),
-                                  borderRadius: BorderRadius.circular(8),
-                                  image: DecorationImage(
-                                    image: FileImage(File(photoGallery.last.path)),
-                                    fit: BoxFit.cover,
+                        GestureDetector(
+                          onTap: () => displayGallery = !displayGallery,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              if (photoGallery.isNotEmpty)
+                                Container(
+                                  width: 70,
+                                  height: 70,
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: Colors.white, width: 2),
+                                    borderRadius: BorderRadius.circular(8),
+                                    image: DecorationImage(
+                                      image: FileImage(File(photoGallery.last.path)),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                )
+                              else
+                                Container(
+                                  width: 70,
+                                  height: 70,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: Color(0x88D9D9D9),
                                   ),
                                 ),
-                              )
-                            else
-                              Container(
-                                width: 70,
-                                height: 70,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(8),
-                                  color: Color(0x88D9D9D9),
-                                ),
-                              ),
 
-                            Positioned(
-                              top: -5,
-                              right: -5,
-                              child: Container(
-                                width: 24,
-                                height: 24,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: LinearGradient(
-                                    colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
-                                    begin: Alignment.topRight,
-                                    end: Alignment.bottomLeft,
+                              Positioned(
+                                top: -5,
+                                right: -5,
+                                child: Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    gradient: LinearGradient(
+                                      colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
+                                      begin: Alignment.topRight,
+                                      end: Alignment.bottomLeft,
+                                    ),
                                   ),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${photoGallery.length}',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    '${photoGallery.length}',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.bold,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
+
 
                         SizedBox(width: 60),
                         // Shutter button

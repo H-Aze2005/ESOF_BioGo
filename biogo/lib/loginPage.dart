@@ -184,6 +184,13 @@ class _LoginPageState extends State<LoginPage> {
                           final username = _usernameController.text.trim();
                           final password = _passwordController.text.trim(); // Replace with a password TextField if needed
 
+                          if (username.isEmpty || password.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Por favor preenche o nome de utilizador e a palavra-passe.')),
+                            );
+                            return;
+                          }
+
                           // Query Firestore to find the email associated with the username
                           final querySnapshot = await FirebaseFirestore.instance
                               .collection('users')
@@ -196,13 +203,22 @@ class _LoginPageState extends State<LoginPage> {
 
                             // Extract the uid from the document
                             final uid = userDoc.data()['uid'];
+                            final email = userDoc.data()['email'] ?? '';
 
                             // Debug: Print the fetched uid
                             print('UID found for username $username: $uid');
+                            print('Email found for username $username: $email');
+
+                            if (email.isEmpty) {
+                              throw FirebaseAuthException(
+                                code: 'missing-email',
+                                message: 'O email não foi encontrado na base de dados.',
+                              );
+                            }
 
                             // Authenticate the user with Firebase Authentication
                             UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
-                              email: FirebaseAuth.instance.currentUser?.email ?? '',
+                              email: email,
                               password: password,
                             );
 
@@ -226,14 +242,16 @@ class _LoginPageState extends State<LoginPage> {
                             );
                           }
                         } on FirebaseAuthException catch (e) {
-                        if (e.code == 'user-not-found') {
-                          print('No user found for that email.');
-                        } else if (e.code == 'wrong-password') {
-                          print('Wrong password provided for that user.');
-                          setState(() {
-                            passwordInput = Colors.red; // Update border color
-                          });
-                        }
+                          if (e.code == 'user-not-found') {
+                            print('No user found for that email.');
+                          } else if (e.code == 'wrong-password') {
+                            print('Wrong password provided for that user.');
+                            setState(() {
+                              passwordInput = Colors.red; // Update border color
+                            });
+                          } else {
+                            print('Erro: ${e.message}');
+                          }
                       }
                     },
                     style: ElevatedButton.styleFrom(
