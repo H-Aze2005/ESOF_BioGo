@@ -5,6 +5,7 @@
 - Sign Up logic working, with functional firebase authentication through username instead of email.
 - Display plants from a user collection in the homepage
 - Working Firebase Storage. Functionality to identify and store images in Firebase and retrieve them to display in the collection.
+- Camera page accessing the devices existing cameras with working flash (when existent), can cycle through all available cameras and can take up to 5 photos
 
 ## [1.0.0] - 2025-03-28
 ### Added
