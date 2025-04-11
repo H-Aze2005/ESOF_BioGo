@@ -1,10 +1,10 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:path/path.dart' show join;
 
 class CameraPage extends StatefulWidget {
+  const CameraPage({super.key});
+
   @override
   _CameraPageState createState() => _CameraPageState();
 }
@@ -46,14 +46,10 @@ class _CameraPageState extends State<CameraPage> {
   Future<void> _takePhoto() async {
     if (_controller == null || photoGallery.length >= 5) return;
 
-    final tempDir = await getTemporaryDirectory();
-    final filePath = join(tempDir.path, '${DateTime.now().millisecondsSinceEpoch}.jpg');
-
     XFile file = await _controller!.takePicture();
-    await file.saveTo(filePath);
 
     setState(() {
-      photoGallery.add(XFile(filePath));
+      photoGallery.add(file);
     });
   }
 
@@ -82,88 +78,217 @@ class _CameraPageState extends State<CameraPage> {
     return Scaffold(
       body: Stack(
         children: [
-          CameraPreview(_controller!),
+          Padding(
+            padding: const EdgeInsets.only(top: 85, bottom: 85),
+            child: Column(
+                children: [
+                  Expanded(
+                    child: CameraPreview(_controller!),
+                  ),
+                ]
+            ),
+          ),
+
+          // Top bar with App title and icons
           Positioned(
-            top: 40,
+            top: 35,
             left: 0,
             right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Column(
               children: [
-                Container(
-                  margin: EdgeInsets.symmetric(horizontal: 10),
-                  padding: EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey,
-                  ),
-                  child: IconButton(
-                    icon: Icon(
-                      isFlashOn ? Icons.flash_on : Icons.flash_off,
-                      color: Colors.white,
-                      size: 30,
-                    ),
-                    onPressed: _toggleFlash,
+                Text(
+                  'BioGO',
+                  style: TextStyle(
+                    fontSize: 24,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1A1A4B),
                   ),
                 ),
-                Container(
-                  margin: EdgeInsets.symmetric(horizontal: 10),
-                  padding: EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.grey,
-                  ),
-                  child: IconButton(
-                    icon: Icon(
-                      Icons.flip_camera_ios,
-                      color: Colors.white,
-                      size: 30,
+                SizedBox(height: 30),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _buildIconButton(Icons.flip_camera_ios_outlined, _flipCamera),
+                    SizedBox(width: 20),
+                    _buildIconButton(
+                      isFlashOn ? Icons.flash_on : Icons.flash_off,
+                      _toggleFlash,
                     ),
-                    onPressed: _flipCamera,
-                  ),
+                  ],
                 ),
               ],
             ),
           ),
 
+          // Bottom camera controls
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 30.0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              padding: const EdgeInsets.only(bottom: 120, left: 40, right: 40),
+              child:
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                mainAxisSize: MainAxisSize.max,
                 children: [
-                  ElevatedButton(
-                    onPressed: _takePhoto,
-                    child: Text('Capture Photo (${photoGallery.length}/5)'),
-                  ),
-                  ElevatedButton(
-                    onPressed: _submitPhotos,
-                    child: Text('Submit (Clear Gallery)'),
-                  ),
-                  SizedBox(height: 10),
-                  SizedBox(
-                    height: 100,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: photoGallery
-                          .map((photo) => Padding(
-                        padding: const EdgeInsets.all(4.0),
-                        child: Image.file(
-                          File(photo.path),
-                          width: 80,
-                          fit: BoxFit.cover,
+                  Expanded(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Photo Gallery
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            if (photoGallery.isNotEmpty)
+                              Container(
+                                width: 70,
+                                height: 70,
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: Colors.white, width: 2),
+                                  borderRadius: BorderRadius.circular(8),
+                                  image: DecorationImage(
+                                    image: FileImage(File(photoGallery.last.path)),
+                                    fit: BoxFit.cover,
+                                  ),
+                                ),
+                              )
+                            else
+                              Container(
+                                width: 70,
+                                height: 70,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(8),
+                                  color: Color(0x88D9D9D9),
+                                ),
+                              ),
+
+                            Positioned(
+                              top: -5,
+                              right: -5,
+                              child: Container(
+                                width: 24,
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  gradient: LinearGradient(
+                                    colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
+                                    begin: Alignment.topRight,
+                                    end: Alignment.bottomLeft,
+                                  ),
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  '${photoGallery.length}',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                      ))
-                          .toList(),
+
+                        SizedBox(width: 60),
+                        // Shutter button
+                        GestureDetector(
+                          onTap: _takePhoto,
+                          child: Container(
+                            width: 70,
+                            height: 70,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 3),
+                              color: Colors.transparent,
+                            ),
+                            child: Center(
+                              child: Container(
+                                width: 57,
+                                height: 57,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 0),
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(width: 17),
+                        // Identificar button with gradient
+                        Container(
+                          decoration:
+                            photoGallery.isNotEmpty
+                            ? BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            )
+                            : BoxDecoration(
+                              color: Color(0x88D9D9D9),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                          child: Theme(
+                            data: Theme.of(context).copyWith(
+                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: ElevatedButton(
+                              onPressed: _submitPhotos,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                shadowColor: Colors.transparent,
+                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                // You can also tweak text style here if needed
+                              ),
+                              child: Text(
+                                'Identificar',
+                                style: TextStyle(
+                                  fontSize: 20, // slightly smaller text helps too
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
+                          ),
+                        )
+
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-          )
+          ),
         ],
       ),
     );
   }
+
+  Widget _buildIconButton(IconData icon, VoidCallback onPressed) {
+    return Container(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 4,
+            offset: Offset(2, 2),
+          ),
+        ],
+      ),
+      child: IconButton(
+        icon: Icon(icon, color: Color(0xFF1A1A4B), size: 28),
+        onPressed: onPressed,
+      ),
+    );
+  }
+
 }
