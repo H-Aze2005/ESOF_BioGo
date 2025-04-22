@@ -68,11 +68,10 @@ class _CameraPageState extends State<CameraPage> {
 
     try {
       // Use the last photo for identification
-      final XFile photo = photoGallery.last;
-      final File imageFile = File(photo.path);
+      List<File> photoFiles = photoGallery.map((xfile) => File(xfile.path)).toList();
 
       // Call your API service
-      final result = await _apiService.identifyPlant(imageFile);
+      final result = await _apiService.identifyPlantsFromMultiplePhotos(photoFiles);
 
       // Close the loading dialog
       Navigator.of(context).pop();

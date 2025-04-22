@@ -18,4 +18,22 @@ class ApiService {
       throw Exception('Failed to identify plant');
     }
   }
+
+  Future<String> identifyPlantsFromMultiplePhotos(List<File> imageFiles) async {
+    var request = http.MultipartRequest('POST', Uri.parse(apiUrl));
+
+    for (var file in imageFiles) {
+      request.files.add(await http.MultipartFile.fromPath('images', file.path));
+    }
+
+    var response = await request.send();
+
+    if (response.statusCode == 200) {
+      var responseData = await response.stream.bytesToString();
+      var jsonData = json.decode(responseData);
+      return jsonData['results'][0]['species']['scientificNameWithoutAuthor'];
+    } else {
+      throw Exception('Failed to identify plants');
+    }
+  }
 }
