@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'api_service.dart';
 
 class CameraPage extends StatefulWidget {
   const CameraPage({super.key});
@@ -16,6 +17,7 @@ class _CameraPageState extends State<CameraPage> {
   bool displayGallery = false;
   int selectedCameraIndex = 0;
   List<XFile> photoGallery = [];
+  final ApiService _apiService = ApiService();
 
   @override
   void initState() {
@@ -54,8 +56,58 @@ class _CameraPageState extends State<CameraPage> {
     });
   }
 
-  void _submitPhotos() {
-    // for now, just delete them
+  void _submitPhotos() async {
+    if (photoGallery.isEmpty) return;
+
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      // Use the last photo for identification
+      final XFile photo = photoGallery.last;
+      final File imageFile = File(photo.path);
+
+      // Call your API service
+      final result = await _apiService.identifyPlant(imageFile);
+
+      // Close the loading dialog
+      Navigator.of(context).pop();
+
+      // Show result in a dialog
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text("Resultado da Identificação"),
+          content: Text(result),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text("Fechar"),
+            )
+          ],
+        ),
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text("Erro"),
+          content: Text("Não foi possível identificar a imagem."),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text("Ok"),
+            )
+          ],
+        ),
+      );
+    }
+    // Clear photos after identification
     setState(() {
       photoGallery.clear();
     });
@@ -262,7 +314,6 @@ class _CameraPageState extends State<CameraPage> {
                             ),
                           ),
                         )
-
                       ],
                     ),
                   ),
