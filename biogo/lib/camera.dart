@@ -25,8 +25,9 @@ class _CameraPageState extends State<CameraPage> {
 
   Future<void> _initCamera() async {
     _cameras = await availableCameras();
-    _controller = CameraController(_cameras[selectedCameraIndex], ResolutionPreset.medium);
+    _controller = CameraController(_cameras[selectedCameraIndex], ResolutionPreset.medium, enableAudio: false);
     await _controller?.initialize();
+    await _controller?.setFlashMode(FlashMode.off);
     setState(() {});
   }
 
@@ -37,9 +38,15 @@ class _CameraPageState extends State<CameraPage> {
     setState(() {});
   }
 
+  Future<void> _setDisplayGallery(bool displayGalleryIn) async {
+    setState(() {
+      displayGallery = displayGalleryIn;
+    });
+  }
+
   Future<void> _flipCamera() async {
     selectedCameraIndex = (selectedCameraIndex + 1) % _cameras.length;
-    _controller = CameraController(_cameras[selectedCameraIndex], ResolutionPreset.medium);
+    _controller = CameraController(_cameras[selectedCameraIndex], ResolutionPreset.medium, enableAudio: false);
     await _controller?.initialize();
     setState(() {});
   }
@@ -54,21 +61,35 @@ class _CameraPageState extends State<CameraPage> {
     });
   }
 
+  Future<void> _deletePhoto(index) async {
+    setState(() {
+      photoGallery.removeAt(index);
+      if (photoGallery.isEmpty) {_setDisplayGallery(false);}
+    });
+  }
+
   void _submitPhotos() {
     // for now, just delete them
     setState(() {
+      displayGallery = false;
       photoGallery.clear();
     });
   }
 
+  void _disposeCamera() {
+    _controller?.dispose();
+    _controller = null;
+  }
+
   @override
   void dispose() {
-    _controller?.dispose();
+    _disposeCamera();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
     if (_controller == null || !_controller!.value.isInitialized) {
       return Scaffold(
         body: Center(child: CircularProgressIndicator()),
@@ -124,7 +145,7 @@ class _CameraPageState extends State<CameraPage> {
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 120, left: 40, right: 40),
+              padding: const EdgeInsets.only(bottom: 120),
               child:
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -132,70 +153,191 @@ class _CameraPageState extends State<CameraPage> {
                 children: [
                   Expanded(
                     child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // Photo Gallery
-                        GestureDetector(
-                          onTap: () => displayGallery = !displayGallery,
-                          child: Stack(
-                            clipBehavior: Clip.none,
-                            children: [
-                              if (photoGallery.isNotEmpty)
-                                Container(
-                                  width: 70,
-                                  height: 70,
-                                  decoration: BoxDecoration(
-                                    border: Border.all(color: Colors.white, width: 2),
-                                    borderRadius: BorderRadius.circular(8),
-                                    image: DecorationImage(
-                                      image: FileImage(File(photoGallery.last.path)),
+                        // // Photo Gallery
+                        // GestureDetector(
+                        //   onTap: () => displayGallery = !displayGallery,
+                        //   child: Stack(
+                        //     clipBehavior: Clip.none,
+                        //     children: [
+                        //       if (photoGallery.isNotEmpty)
+                        //         Container(
+                        //           width: 70,
+                        //           height: 70,
+                        //           decoration: BoxDecoration(
+                        //             border: Border.all(color: Colors.white, width: 2),
+                        //             borderRadius: BorderRadius.circular(8),
+                        //             image: DecorationImage(
+                        //               image: FileImage(File(photoGallery.last.path)),
+                        //               fit: BoxFit.cover,
+                        //             ),
+                        //           ),
+                        //         )
+                        //       else
+                        //         Container(
+                        //           width: 70,
+                        //           height: 70,
+                        //           decoration: BoxDecoration(
+                        //             borderRadius: BorderRadius.circular(8),
+                        //             color: Color(0x88D9D9D9),
+                        //           ),
+                        //         ),
+                        //
+                        //       Positioned(
+                        //         top: -5,
+                        //         right: -5,
+                        //         child: Container(
+                        //           width: 24,
+                        //           height: 24,
+                        //           decoration: BoxDecoration(
+                        //             shape: BoxShape.circle,
+                        //             gradient: LinearGradient(
+                        //               colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
+                        //               begin: Alignment.topRight,
+                        //               end: Alignment.bottomLeft,
+                        //             ),
+                        //           ),
+                        //           alignment: Alignment.center,
+                        //           child: Text(
+                        //             '${photoGallery.length}',
+                        //             style: TextStyle(
+                        //               fontSize: 16,
+                        //               color: Colors.white,
+                        //               fontWeight: FontWeight.bold,
+                        //             ),
+                        //           ),
+                        //         ),
+                        //       ),
+                        //     ],
+                        //   ),
+                        // ),
+                        AnimatedCrossFade(
+                          duration: Duration(milliseconds: 300),
+                          crossFadeState: displayGallery ? CrossFadeState.showSecond : CrossFadeState.showFirst,
+                          firstChild: GestureDetector(
+                            onTap: () {
+                              if (photoGallery.isNotEmpty) {
+                                setState(() {
+                                  displayGallery = true;
+                                });
+                              }
+                            },
+                            child: Stack(
+                              children: [photoGallery.isNotEmpty
+                                ? Padding(
+                                  padding: EdgeInsets.only(right: 10),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: Image.file(
+                                      File(photoGallery.last.path),
+                                      width: 70,
+                                      height: 70,
                                       fit: BoxFit.cover,
                                     ),
                                   ),
                                 )
-                              else
-                                Container(
-                                  width: 70,
-                                  height: 70,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: Color(0x88D9D9D9),
+                                : Padding(
+                                  padding: EdgeInsets.only(right: 10),
+                                  child: Container(
+                                    width: 70,
+                                    height: 70,
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(8),
+                                      color: Color(0x88D9D9D9),
+                                    ),
                                   ),
                                 ),
-
-                              Positioned(
-                                top: -5,
-                                right: -5,
-                                child: Container(
-                                  width: 24,
-                                  height: 24,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: LinearGradient(
-                                      colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
-                                      begin: Alignment.topRight,
-                                      end: Alignment.bottomLeft,
+                                Positioned(
+                                  top: 0,
+                                  right: 0,
+                                  child: Container(
+                                    width: 24,
+                                    height: 24,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      gradient: LinearGradient(
+                                        colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
+                                        begin: Alignment.topRight,
+                                        end: Alignment.bottomLeft,
+                                      ),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '${photoGallery.length}',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    '${photoGallery.length}',
-                                    style: TextStyle(
-                                      fontSize: 16,
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                                ),
+                              ]
+                            ),
+                          ),
+                          secondChild: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              RotatedBox(
+                                quarterTurns: 3,
+                                child: IconButton(
+                                  icon: Icon(Icons.arrow_back_ios_new, size: 28, color: Colors.white),
+                                  onPressed: () {
+                                    setState(() {
+                                      displayGallery = false;
+                                    });
+                                  },
+                                  style: IconButton.styleFrom(
+                                    backgroundColor: Color.fromRGBO(32, 30, 80, 1),
+                                    shape: CircleBorder(),
                                   ),
                                 ),
                               ),
+                              ...photoGallery.asMap().entries.map((entry) {
+                                final index = entry.key;
+                                final photo = entry.value;
+                                return Stack(
+                                  clipBehavior: Clip.none,
+                                  alignment: Alignment.topRight,
+                                  children: [
+                                    Padding(
+                                      padding: EdgeInsets.only(top: 12.0, right: 10),
+                                      child: ClipRRect(
+                                        borderRadius: BorderRadius.circular(16),
+                                        child: Image.file(
+                                          File(photo.path),
+                                          width: 70,
+                                          height: 70,
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    ),
+                                    GestureDetector(
+                                      onTap: () {_deletePhoto(index);},
+                                      child:Container(
+                                        width: 24,
+                                        height: 24,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: Colors.white,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Icon(Icons.delete_outline_rounded, color: Colors.red),
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
                             ],
                           ),
                         ),
 
 
-                        SizedBox(width: 60),
+
+                        SizedBox(width: 50 + 0.25*(screenWidth-411.428571428)),
                         // Shutter button
                         GestureDetector(
                           onTap: _takePhoto,
@@ -221,42 +363,45 @@ class _CameraPageState extends State<CameraPage> {
                           ),
                         ),
 
-                        SizedBox(width: 17),
+                        SizedBox(width: 17 + 0.25*(screenWidth-411.428571428)),
                         // Identificar button with gradient
-                        Container(
-                          decoration:
-                            photoGallery.isNotEmpty
-                            ? BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
-                              ),
-                              borderRadius: BorderRadius.circular(20),
-                            )
-                            : BoxDecoration(
-                              color: Color(0x88D9D9D9),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                          child: Theme(
-                            data: Theme.of(context).copyWith(
-                              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: ElevatedButton(
-                              onPressed: _submitPhotos,
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                shadowColor: Colors.transparent,
-                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                        Padding(
+                          padding: EdgeInsets.only(bottom: 15),
+                          child: Container(
+                            decoration:
+                              photoGallery.isNotEmpty
+                              ? BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
                                 ),
-                                // You can also tweak text style here if needed
+                                borderRadius: BorderRadius.circular(20),
+                              )
+                              : BoxDecoration(
+                                color: Color(0x88D9D9D9),
+                                borderRadius: BorderRadius.circular(20),
                               ),
-                              child: Text(
-                                'Identificar',
-                                style: TextStyle(
-                                  fontSize: 20, // slightly smaller text helps too
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w900,
+                            child: Theme(
+                              data: Theme.of(context).copyWith(
+                                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: ElevatedButton(
+                                onPressed: _submitPhotos,
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  shadowColor: Colors.transparent,
+                                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  // You can also tweak text style here if needed
+                                ),
+                                child: Text(
+                                  'Identificar',
+                                  style: TextStyle(
+                                    fontSize: 20, // slightly smaller text helps too
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                  ),
                                 ),
                               ),
                             ),
