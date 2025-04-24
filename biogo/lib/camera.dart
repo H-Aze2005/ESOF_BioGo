@@ -169,63 +169,6 @@ class _CameraPageState extends State<CameraPage> {
                       mainAxisSize: MainAxisSize.max,
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        // // Photo Gallery
-                        // GestureDetector(
-                        //   onTap: () => displayGallery = !displayGallery,
-                        //   child: Stack(
-                        //     clipBehavior: Clip.none,
-                        //     children: [
-                        //       if (photoGallery.isNotEmpty)
-                        //         Container(
-                        //           width: 70,
-                        //           height: 70,
-                        //           decoration: BoxDecoration(
-                        //             border: Border.all(color: Colors.white, width: 2),
-                        //             borderRadius: BorderRadius.circular(8),
-                        //             image: DecorationImage(
-                        //               image: FileImage(File(photoGallery.last.path)),
-                        //               fit: BoxFit.cover,
-                        //             ),
-                        //           ),
-                        //         )
-                        //       else
-                        //         Container(
-                        //           width: 70,
-                        //           height: 70,
-                        //           decoration: BoxDecoration(
-                        //             borderRadius: BorderRadius.circular(8),
-                        //             color: Color(0x88D9D9D9),
-                        //           ),
-                        //         ),
-                        //
-                        //       Positioned(
-                        //         top: -5,
-                        //         right: -5,
-                        //         child: Container(
-                        //           width: 24,
-                        //           height: 24,
-                        //           decoration: BoxDecoration(
-                        //             shape: BoxShape.circle,
-                        //             gradient: LinearGradient(
-                        //               colors: [Color(0xFF327dda), Color(0xFF7cd75a)],
-                        //               begin: Alignment.topRight,
-                        //               end: Alignment.bottomLeft,
-                        //             ),
-                        //           ),
-                        //           alignment: Alignment.center,
-                        //           child: Text(
-                        //             '${photoGallery.length}',
-                        //             style: TextStyle(
-                        //               fontSize: 16,
-                        //               color: Colors.white,
-                        //               fontWeight: FontWeight.bold,
-                        //             ),
-                        //           ),
-                        //         ),
-                        //       ),
-                        //     ],
-                        //   ),
-                        // ),
                         AnimatedCrossFade(
                           duration: Duration(milliseconds: 300),
                           crossFadeState: displayGallery ? CrossFadeState.showSecond : CrossFadeState.showFirst,
