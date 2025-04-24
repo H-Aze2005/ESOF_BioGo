@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 
 class CameraPage extends StatefulWidget {
-  const CameraPage({super.key});
+  final bool isActive;
+
+  const CameraPage({Key? key, required this.isActive}) : super(key: key);
 
   @override
   _CameraPageState createState() => _CameraPageState();
@@ -27,7 +29,7 @@ class _CameraPageState extends State<CameraPage> {
     _cameras = await availableCameras();
     _controller = CameraController(_cameras[selectedCameraIndex], ResolutionPreset.medium, enableAudio: false);
     await _controller?.initialize();
-    await _controller?.setFlashMode(FlashMode.off);
+    await _controller?.setFlashMode(isFlashOn ? FlashMode.torch : FlashMode.off);
     setState(() {});
   }
 
@@ -85,6 +87,16 @@ class _CameraPageState extends State<CameraPage> {
   void dispose() {
     _disposeCamera();
     super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(CameraPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && _controller == null) {
+      _initCamera();
+    } else if (!widget.isActive && _controller != null) {
+      _disposeCamera();
+    }
   }
 
   @override

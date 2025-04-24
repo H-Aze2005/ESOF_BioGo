@@ -37,13 +37,6 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    Home(),  
-    CameraPage(),
-    MapPage(),
-    RankingPage(),
-  ];
-
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -52,6 +45,12 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final List<Widget> _pages = [
+      Home(),
+      CameraPage(isActive: _selectedIndex == 1),
+      MapPage(),
+      RankingPage(),
+    ];
     return Scaffold(
       body: Stack(
         children: [
