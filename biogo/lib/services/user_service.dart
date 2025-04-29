@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
+import 'package:geolocator/geolocator.dart';
 
 class UserService {
   static Future<String> fetchUsername() async {
@@ -122,6 +123,7 @@ class UserService {
       plantSpeciesId = newPlant.id;
     }
 
+    // Add images to Firebase Storage
     List<String> allImageUrl = [];
 
     for (File image in images) {
@@ -135,12 +137,26 @@ class UserService {
       allImageUrl.add(imageUrl);
     }
 
+    // Get user location
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) throw Exception('Location services are disabled.');
+
+    LocationPermission permission = await Geolocator.checkPermission(); 
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.deniedForever || permission == LocationPermission.denied) {
+        throw Exception('Location permissions are denied.');
+      }
+    }
+
+    Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.high);
+
     await plantFindingsRef.add({
       'userId': user.uid,
       'plantSpeciesId': plantSpeciesId,
       'imageUrl': allImageUrl[0],
       'images': allImageUrl,
-      'findingLocation': 'Unknown',
+      'location': GeoPoint(position.latitude, position.longitude),
       'timestamp': FieldValue.serverTimestamp(),
     });
   }
