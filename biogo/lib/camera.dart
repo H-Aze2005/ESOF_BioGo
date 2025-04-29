@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'api_service.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class CameraPage extends StatefulWidget {
   const CameraPage({super.key});
@@ -86,34 +87,141 @@ class _CameraPageState extends State<CameraPage> {
       showDialog(
         context: context,
         builder: (context) => AlertDialog(
-          title: Text('Is this the plant you found?'),
+          title: Text(
+            'New Species identified!\n$plantName',
+            style: GoogleFonts.montserrat(
+              color: Color(0xFF201E50),
+              fontWeight: FontWeight.w700,
+              fontSize: 19,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          backgroundColor: Colors.white,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.network(imageUrl),
+              Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Transform.rotate(
+                      angle: -0.1, // slight tilt
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color.fromARGB(129, 48, 123, 221),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                          ).createShader(bounds),
+                          child: Text(
+                            '+3 pts',
+                            style: GoogleFonts.montserrat(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.white, // required for ShaderMask
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
               const SizedBox(height: 10),
               Text(
-                plantName,
-                style: const TextStyle(fontStyle: FontStyle.italic),
+                "Is this the species you found?",
+                style: GoogleFonts.montserrat(
+                  color: Color(0xFF201E50),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
               ),
             ],
           ),
+          actionsAlignment: MainAxisAlignment.center,
           actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                print('User said YES');
-                // Do something with the confirmation if needed
-              },
-              child: const Text('Yes'),
+            // "No" Button (smaller)
+            Container(
+              width: 100,
+              height: 40,
+              padding: EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                    print('User said NO');
+                  },
+                  child: Text(
+                    'No',
+                    style: GoogleFonts.montserrat(
+                      color: Color(0xFF201E50),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ),
             ),
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-                print('User said NO');
-                // You could show the next best match, retry, or do nothing
-              },
-              child: const Text('No'),
+            const SizedBox(width: 10),
+            // "Yes" Button (larger)
+            Container(
+              width: 150,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(context).pop();
+                  print('User said YES');
+                },
+                child: Text(
+                  'Yes',
+                  style: GoogleFonts.montserrat(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
             ),
           ],
         ),
