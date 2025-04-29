@@ -1,6 +1,9 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
+import 'services/api_service.dart';
+import 'services/user_service.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class CameraPage extends StatefulWidget {
   const CameraPage({super.key});
@@ -16,6 +19,8 @@ class _CameraPageState extends State<CameraPage> {
   bool displayGallery = false;
   int selectedCameraIndex = 0;
   List<XFile> photoGallery = [];
+  final ApiService _apiService = ApiService();
+  final UserService _userService = UserService();
 
   @override
   void initState() {
@@ -54,8 +59,256 @@ class _CameraPageState extends State<CameraPage> {
     });
   }
 
-  void _submitPhotos() {
-    // for now, just delete them
+  void _submitPhotos() async {
+    if (photoGallery.isEmpty) return;
+
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => Center(child: CircularProgressIndicator()),
+    );
+
+    try {
+      // Use the last photo for identification
+      List<File> photoFiles = photoGallery.map((xfile) => File(xfile.path)).toList();
+
+      // Call your API service
+      final result = await _apiService.identifyPlantsFromMultiplePhotos(photoFiles);
+
+      // Close the loading dialog
+      Navigator.of(context).pop();
+
+      final firstResult = result['results'][0];
+      final species = firstResult['species'];
+      final imageUrl = firstResult['images'][0]['url']['m'];
+
+      final plantName = species['scientificNameWithoutAuthor'];
+
+      // Show result in a dialog
+      showDialog(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(
+            'New Species identified!\n$plantName',
+            style: GoogleFonts.montserrat(
+              color: Color(0xFF201E50),
+              fontWeight: FontWeight.w700,
+              fontSize: 19,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          backgroundColor: Colors.white,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Stack(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: Image.network(
+                        imageUrl,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Transform.rotate(
+                      angle: -0.1, // slight tilt
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Color.fromARGB(129, 48, 123, 221),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ShaderMask(
+                          shaderCallback: (bounds) => const LinearGradient(
+                            colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                          ).createShader(bounds),
+                          child: Text(
+                            '+3 pts',
+                            style: GoogleFonts.montserrat(
+                              fontWeight: FontWeight.bold,
+                              fontSize: 16,
+                              color: Colors.white, // required for ShaderMask
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                "Is this the species you found?",
+                style: GoogleFonts.montserrat(
+                  color: Color(0xFF201E50),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
+              ),
+            ],
+          ),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: [
+            // "No" Button (smaller)
+            Container(
+              width: 100,
+              height: 40,
+              padding: EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: () {
+                    // Close Pop up
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(
+                    'No',
+                    style: GoogleFonts.montserrat(
+                      color: Color(0xFF201E50),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            // "Yes" Button (larger)
+            Container(
+              width: 150,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: TextButton(
+                onPressed: () async {
+                  Navigator.of(context).pop();
+
+                  try {
+                    await _userService.addSpeciesToCollection(
+                      photoFiles , species['scientificNameWithoutAuthor'],
+                    );
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Species added to your collection!")),
+                    );
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Failed to add species: $e")),
+                    );
+                  }
+
+                  print('User said YES and species was added');
+                },
+                child: Text(
+                  'Yes',
+                  style: GoogleFonts.montserrat(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    } catch (e) {
+      Navigator.of(context).pop();
+      showDialog(
+        context: context,
+        builder: (_) => AlertDialog(
+          title: Text(
+            "Species not identified",
+            style: GoogleFonts.montserrat(
+              color: Color(0xFF201E50),
+              fontWeight: FontWeight.w700,
+              fontSize: 20,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          backgroundColor: Colors.white,
+          content: Text(
+            "The plant failed to be identified, please try again.",
+            style: GoogleFonts.montserrat(
+              color: Color(0xFF201E50),
+              fontWeight: FontWeight.w500,
+              fontSize: 16,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          actions: [Center(
+            child: Container(
+              width: 200,
+              height: 40,
+              padding: EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(
+                    'OK',
+                    style: GoogleFonts.montserrat(
+                      color: Color(0xFF201E50),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          ],
+        ),
+      );
+      print(e);
+    }
+    // Clear photos after identification
     setState(() {
       photoGallery.clear();
     });
@@ -262,7 +515,6 @@ class _CameraPageState extends State<CameraPage> {
                             ),
                           ),
                         )
-
                       ],
                     ),
                   ),
@@ -294,5 +546,4 @@ class _CameraPageState extends State<CameraPage> {
       ),
     );
   }
-
 }
