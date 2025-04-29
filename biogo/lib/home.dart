@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'dart:io';
 import 'services/api_service.dart';
 import 'services/user_service.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_storage/firebase_storage.dart';
-import 'package:uuid/uuid.dart'; // For generating unique image names
 import 'package:google_fonts/google_fonts.dart';
 
 
@@ -32,7 +28,7 @@ class _HomeState extends State<Home> {
 
   Future<void> _fetchUsername() async {
     try {
-      String name = await UserServices.fetchUsername();
+      String name = await UserService.fetchUsername();
       setState(() {
         _username = name;
       });
@@ -46,7 +42,7 @@ class _HomeState extends State<Home> {
 
   Future<void> _fetchUserSpecies() async {
     try {
-      List<Map<String, dynamic>> species = await UserServices.fetchUserSpecies();
+      List<Map<String, dynamic>> species = await UserService.fetchUserSpecies();
       setState(() {
         _userSpecies = species;
       });
@@ -78,7 +74,7 @@ class _HomeState extends State<Home> {
   Future<void> _savePlantFinding(String plantName) async {
     try {
       if (_image == null) return;
-      await UserServices.savePlantFinding(_image!, plantName);
+      await UserService.savePlantFinding(_image!, plantName);
       await _fetchUserSpecies();
       print("Plant finding saved successfully!");
     } catch (e) {

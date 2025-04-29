@@ -4,7 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
 
-class UserServices {
+class UserService {
   static Future<String> fetchUsername() async {
     final user = FirebaseAuth.instance.currentUser;
 
@@ -94,6 +94,52 @@ class UserServices {
       'userId': user.uid,
       'plantSpeciesId': plantSpeciesId,
       'imageUrl': imageUrl,
+      'findingLocation': 'Unknown',
+      'timestamp': FieldValue.serverTimestamp(),
+    });
+  }
+
+  Future<void> addSpeciesToCollection(List<File> images, String plantName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception("No user logged in.");
+
+    final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
+    final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+
+    QuerySnapshot plantQuery = await plantSpeciesRef
+        .where('scientificName', isEqualTo: plantName)
+        .get();
+
+    String plantSpeciesId;
+    if (plantQuery.docs.isNotEmpty) {
+      plantSpeciesId = plantQuery.docs.first.id;
+    } else {
+      DocumentReference newPlant = await plantSpeciesRef.add({
+        'scientificName': plantName,
+        'commonName': "Unknown",
+        'description': "No description available.",
+      });
+      plantSpeciesId = newPlant.id;
+    }
+
+    List<String> allImageUrl = [];
+
+    for (File image in images) {
+      final uuid = Uuid().v4();
+      final storageRef = FirebaseStorage.instance
+          .ref()
+          .child('plant_images/${user.uid}/$uuid.jpg');
+
+      await storageRef.putFile(image);
+      final imageUrl = await storageRef.getDownloadURL();
+      allImageUrl.add(imageUrl);
+    }
+
+    await plantFindingsRef.add({
+      'userId': user.uid,
+      'plantSpeciesId': plantSpeciesId,
+      'imageUrl': allImageUrl[0],
+      'images': allImageUrl,
       'findingLocation': 'Unknown',
       'timestamp': FieldValue.serverTimestamp(),
     });

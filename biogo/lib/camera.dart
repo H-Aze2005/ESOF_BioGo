@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
 import 'services/api_service.dart';
+import 'services/user_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class CameraPage extends StatefulWidget {
@@ -19,6 +20,7 @@ class _CameraPageState extends State<CameraPage> {
   int selectedCameraIndex = 0;
   List<XFile> photoGallery = [];
   final ApiService _apiService = ApiService();
+  final UserService _userService = UserService();
 
   @override
   void initState() {
@@ -183,8 +185,8 @@ class _CameraPageState extends State<CameraPage> {
                     padding: EdgeInsets.zero,
                   ),
                   onPressed: () {
+                    // Close Pop up
                     Navigator.of(context).pop();
-                    print('User said NO');
                   },
                   child: Text(
                     'No',
@@ -209,9 +211,24 @@ class _CameraPageState extends State<CameraPage> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: TextButton(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.of(context).pop();
-                  print('User said YES');
+
+                  try {
+                    await _userService.addSpeciesToCollection(
+                      photoFiles , species['scientificNameWithoutAuthor'],
+                    );
+
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Species added to your collection!")),
+                    );
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text("Failed to add species: $e")),
+                    );
+                  }
+
+                  print('User said YES and species was added');
                 },
                 child: Text(
                   'Yes',
