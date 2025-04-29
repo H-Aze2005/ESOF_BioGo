@@ -248,13 +248,61 @@ class _CameraPageState extends State<CameraPage> {
       showDialog(
         context: context,
         builder: (_) => AlertDialog(
-          title: Text("Erro"),
-          content: Text("Não foi possível identificar a imagem."),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text("Ok"),
-            )
+          title: Text(
+            "Species not identified",
+            style: GoogleFonts.montserrat(
+              color: Color(0xFF201E50),
+              fontWeight: FontWeight.w700,
+              fontSize: 20,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          backgroundColor: Colors.white,
+          content: Text(
+            "The plant failed to be identified, please try again.",
+            style: GoogleFonts.montserrat(
+              color: Color(0xFF201E50),
+              fontWeight: FontWeight.w500,
+              fontSize: 16,
+            ),
+            textAlign: TextAlign.center,
+          ),
+          actions: [Center(
+            child: Container(
+              width: 200,
+              height: 40,
+              padding: EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(19),
+                ),
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text(
+                    'OK',
+                    style: GoogleFonts.montserrat(
+                      color: Color(0xFF201E50),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 18,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
           ],
         ),
       );
@@ -498,5 +546,4 @@ class _CameraPageState extends State<CameraPage> {
       ),
     );
   }
-
 }
