@@ -1,0 +1,101 @@
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_storage/firebase_storage.dart';
+import 'package:uuid/uuid.dart';
+
+class UserServices {
+  static Future<String> fetchUsername() async {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user != null) {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('uid', isEqualTo: user.uid)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final userDoc = querySnapshot.docs.first;
+        return userDoc.data()['username'] ?? 'No Username';
+      } else {
+        return 'Guest';
+      }
+    } else {
+      return 'Guest';
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> fetchUserSpecies() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return [];
+
+    final findingsSnapshot = await FirebaseFirestore.instance
+        .collection('plantFindings')
+        .where('userId', isEqualTo: user.uid)
+        .get();
+
+    List<Map<String, dynamic>> speciesList = [];
+
+    for (var findingDoc in findingsSnapshot.docs) {
+      final findingData = findingDoc.data();
+      final speciesId = findingDoc['plantSpeciesId'];
+      final speciesDoc = await FirebaseFirestore.instance
+          .collection('plantSpecies')
+          .doc(speciesId)
+          .get();
+
+      if (speciesDoc.exists) {
+        final speciesData = speciesDoc.data()!;
+        final mergedData = {
+          ...speciesData,
+          'imageUrl': findingData['imageUrl'],
+          'findingId': findingDoc.id,
+          'timestamp': findingData['timestamp'],
+        };
+        speciesList.add(mergedData);
+      }
+    }
+
+    return speciesList;
+  }
+
+  static Future<void> savePlantFinding(File image, String plantName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception("No user logged in.");
+
+    final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
+    final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+
+    QuerySnapshot plantQuery = await plantSpeciesRef
+        .where('scientificName', isEqualTo: plantName)
+        .get();
+
+    String plantSpeciesId;
+    if (plantQuery.docs.isNotEmpty) {
+      plantSpeciesId = plantQuery.docs.first.id;
+    } else {
+      DocumentReference newPlant = await plantSpeciesRef.add({
+        'scientificName': plantName,
+        'commonName': "Unknown",
+        'description': "No description available.",
+      });
+      plantSpeciesId = newPlant.id;
+    }
+
+    final uuid = Uuid().v4();
+    final storageRef = FirebaseStorage.instance
+        .ref()
+        .child('plant_images/${user.uid}/$uuid.jpg');
+
+    await storageRef.putFile(image);
+    final imageUrl = await storageRef.getDownloadURL();
+
+    await plantFindingsRef.add({
+      'userId': user.uid,
+      'plantSpeciesId': plantSpeciesId,
+      'imageUrl': imageUrl,
+      'findingLocation': 'Unknown',
+      'timestamp': FieldValue.serverTimestamp(),
+    });
+  }
+}
