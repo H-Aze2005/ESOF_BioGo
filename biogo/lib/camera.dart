@@ -76,17 +76,45 @@ class _CameraPageState extends State<CameraPage> {
       // Close the loading dialog
       Navigator.of(context).pop();
 
+      final firstResult = result['results'][0];
+      final species = firstResult['species'];
+      final imageUrl = firstResult['images'][0]['url']['m'];
+
+      final plantName = species['scientificNameWithoutAuthor'];
+
       // Show result in a dialog
       showDialog(
         context: context,
-        builder: (_) => AlertDialog(
-          title: Text("Resultado da Identificação"),
-          content: Text(result),
+        builder: (context) => AlertDialog(
+          title: Text('Is this the plant you found?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.network(imageUrl),
+              const SizedBox(height: 10),
+              Text(
+                plantName,
+                style: const TextStyle(fontStyle: FontStyle.italic),
+              ),
+            ],
+          ),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text("Fechar"),
-            )
+              onPressed: () {
+                Navigator.of(context).pop();
+                print('User said YES');
+                // Do something with the confirmation if needed
+              },
+              child: const Text('Yes'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+                print('User said NO');
+                // You could show the next best match, retry, or do nothing
+              },
+              child: const Text('No'),
+            ),
           ],
         ),
       );
@@ -105,6 +133,7 @@ class _CameraPageState extends State<CameraPage> {
           ],
         ),
       );
+      print(e);
     }
     // Clear photos after identification
     setState(() {
