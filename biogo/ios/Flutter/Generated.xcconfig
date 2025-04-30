@@ -1,6 +1,6 @@
 // This is a generated file; do not edit or check into version control.
-FLUTTER_ROOT=/home/mariafjesus/snap/flutter/common/flutter
-FLUTTER_APPLICATION_PATH=/home/mariafjesus/Documents/LEIC/ESOF/2LEIC06T2/biogo
+FLUTTER_ROOT=/home/daniel/Coding/Flutter/flutter
+FLUTTER_APPLICATION_PATH=/home/daniel/Coding/Faculdade/ES/proj1/2LEIC06T2/biogo
 COCOAPODS_PARALLEL_CODE_SIGN=true
 FLUTTER_TARGET=lib/main.dart
 FLUTTER_BUILD_DIR=build
