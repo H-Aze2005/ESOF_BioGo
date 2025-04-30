@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2] - 2025-05-2
+### Added
+- Generating plant common name and description using Gemini AI
+
+### Fixes
+- Fixed padding on plant names (common and scientific) on gallery cards
+
 ## [1.0.1] - 2025-04-11
 ### Added
 - Sign Up logic working, with functional firebase authentication through username instead of email.
