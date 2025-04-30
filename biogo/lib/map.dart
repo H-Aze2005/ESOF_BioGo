@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:location/location.dart';
 import 'dart:math';
 
 class PlantSpecie {
@@ -33,12 +34,17 @@ class _MapPageState extends State<MapPage> {
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
   List<Marker> _markers = [];
   Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
+  Marker _positionMarker = Marker(point: LatLng(0, 0), child: Text(''));
   double _currentZoom = 0.0;
   final double _thresholdZoom = 14.0;
   double _lastZoom = 0.0;
+  LatLng? _currentPosition = null;
+
+  final Location _locationController = new Location();
   @override
   void initState() {
     super.initState();
+    _getLocationUpdates().then((_) => _buildPositionMarker());
     _fetchPins('');
     _fetchPins('').then((_) => _createMarkers());
   }
@@ -50,6 +56,7 @@ class _MapPageState extends State<MapPage> {
         addLater = true;
       }
       _markers.clear();
+      _markers.add(_positionMarker);
       for (var entry in _plantFindings.entries) {
         for (var pFindingInfo in entry.value) {
           _markers.add(
@@ -309,6 +316,28 @@ class _MapPageState extends State<MapPage> {
     );
   }
 
+  void _buildPositionMarker() {
+    setState(() {
+      if (_currentPosition != null) {
+        _positionMarker = Marker(
+          width: 12,
+          height: 12,
+          rotate: true,
+          point: _currentPosition!,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Colors.blue,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.album, size: 12, color: Colors.white),
+          ),
+        );
+      } else {
+        _positionMarker = Marker(point: LatLng(0, 0), child: Text(''));
+      }
+    });
+  }
+
   Marker buildZoomAwareMarker({
     required double currentZoom,
     required double zoomThreshold,
@@ -322,8 +351,10 @@ class _MapPageState extends State<MapPage> {
       height: showDetailed ? 70 : 12,
       rotate: true,
       child: GestureDetector(
-        onTap: () async {
-          _createOnSelection(plantFindingInfo, plantSpecieInfo);
+        onTap: () {
+          setState(() {
+            _createOnSelection(plantFindingInfo, plantSpecieInfo);
+          });
         },
         child:
             showDetailed
@@ -368,5 +399,41 @@ class _MapPageState extends State<MapPage> {
                 ),
       ),
     );
+  }
+
+  Future<void> _getLocationUpdates() async {
+    bool serviceEnabled = await _locationController.serviceEnabled();
+    if (serviceEnabled) {
+      serviceEnabled = await _locationController.requestService();
+    } else {
+      print('No service.');
+      return;
+    }
+    PermissionStatus permissionGranted =
+        await _locationController.hasPermission();
+    if (permissionGranted == PermissionStatus.denied) {
+      permissionGranted = await _locationController.requestPermission();
+      if (permissionGranted != PermissionStatus.granted) {
+        print('No permission.');
+        return;
+      }
+    }
+    _locationController.onLocationChanged.listen((
+      LocationData currentLocation,
+    ) {
+      if (currentLocation.latitude != null &&
+          currentLocation.longitude != null) {
+        setState(() {
+          _currentPosition = LatLng(
+            currentLocation.latitude!,
+            currentLocation.longitude!,
+          );
+          _markers.remove(_positionMarker);
+          _buildPositionMarker();
+          _markers.insert(0, _positionMarker);
+        });
+        print(_currentPosition);
+      }
+    });
   }
 }
