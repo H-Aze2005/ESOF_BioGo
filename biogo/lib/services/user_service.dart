@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:uuid/uuid.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:biogo/services/gemini_service.dart';
 
 class UserService {
   static Future<String> fetchUsername() async {
@@ -77,8 +78,8 @@ class UserService {
     } else {
       DocumentReference newPlant = await plantSpeciesRef.add({
         'scientificName': plantName,
-        'commonName': "Unknown",
-        'description': "No description available.",
+        'commonName': await GeminiService().generateResponse('return only the comon name (1) of the $plantName'),
+        'description': await GeminiService().generateResponse('return to me a description of the $plantName'),
       });
       plantSpeciesId = newPlant.id;
     }
@@ -117,8 +118,8 @@ class UserService {
     } else {
       DocumentReference newPlant = await plantSpeciesRef.add({
         'scientificName': plantName,
-        'commonName': "Unknown",
-        'description': "No description available.",
+        'commonName': await GeminiService().generateResponse('return only the comon name (1) of the $plantName'),
+        'description': await GeminiService().generateResponse('return to me a description of the $plantName'),
       });
       plantSpeciesId = newPlant.id;
     }

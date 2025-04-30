@@ -176,13 +176,16 @@ class _HomeState extends State<Home> {
                                 padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min, // Ensures the column takes only the necessary space
                                   children: [
                                     Text(
                                       plant['commonName'] ?? 'Unknown',
                                       style: GoogleFonts.montserrat(
                                         fontWeight: FontWeight.bold,
-                                        fontSize: 18,
+                                        fontSize: 16,
                                       ),
+                                      maxLines: 1, // Limits the text to one line
+                                      overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
                                     ),
                                     Text(
                                       plant['scientificName'] ?? '',
@@ -191,6 +194,8 @@ class _HomeState extends State<Home> {
                                         fontSize: 11,
                                         color: Colors.grey[700],
                                       ),
+                                      maxLines: 1, // Limits the text to one line
+                                      overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
                                     ),
                                   ],
                                 ),
