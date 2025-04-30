@@ -34,7 +34,9 @@ class _MapPageState extends State<MapPage> {
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
   List<Marker> _markers = [];
   Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
-
+  double _currentZoom = 0.0;
+  final double _thresholdZoom = 14.0;
+  double _lastZoom = 0.0;
   @override
   void initState() {
     super.initState();
@@ -43,15 +45,21 @@ class _MapPageState extends State<MapPage> {
   }
 
   void _createMarkers() {
-    print('Creating markers');
     setState(() {
       _markers.clear();
       for (var entry in _plantFindings.entries) {
         for (var pFindingInfo in entry.value) {
-          _markers.add(buildMarker(context, pFindingInfo, entry.key));
+          _markers.add(
+            buildMarker(
+              context,
+              pFindingInfo,
+              entry.key,
+              _currentZoom,
+              _thresholdZoom,
+            ),
+          );
         }
       }
-      _markers.add(_selectedDisplay);
     });
   }
 
@@ -59,10 +67,8 @@ class _MapPageState extends State<MapPage> {
     var uid;
     _plantFindings.clear();
     _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
-    print('Fetching for username $username');
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
-      print('user is null');
       return;
     }
     if (username.isEmpty) {
@@ -77,7 +83,6 @@ class _MapPageState extends State<MapPage> {
         uid = usernameQuery.docs.first['uid'];
       }
     }
-    print('uid: $uid');
     try {
       final querySnapshot =
           await FirebaseFirestore.instance
@@ -86,54 +91,51 @@ class _MapPageState extends State<MapPage> {
               .get();
 
       if (querySnapshot.docs.isNotEmpty) {
-        print('Got here');
         Map<PlantSpecie, List<PlantFinding>> plantFindings = {};
         for (var finding in querySnapshot.docs) {
           final findingData = finding.data();
           double latitude = 1, longitude = 1;
-          var LatLngStr = findingData['Location'];
-          if (findingData['Location'] != null) {
-            List<String> LatLngList = LatLngStr.split(' ');
-            latitude = double.tryParse(LatLngList[0]) ?? 5.0;
-            longitude = double.tryParse(LatLngList[1]) ?? 5.0;
-            print('is null');
-          } else {
-            Random random = Random();
-            longitude = random.nextDouble() * 10;
-            latitude = random.nextDouble() * 10;
-          }
-          PlantFinding pFindingInfo = PlantFinding(
-            LatLng(latitude, longitude),
-            findingData['imageUrl'] ?? '',
-          );
-
-          final speciesId = findingData['plantSpeciesId'];
-          final speciesDoc =
-              await FirebaseFirestore.instance
-                  .collection('plantSpecies')
-                  .doc(speciesId)
-                  .get();
-          if (speciesDoc.exists) {
-            print('Exists');
-            final speciesData = speciesDoc.data();
-            PlantSpecie plantSpecie = PlantSpecie(
-              speciesData?['commonName'],
-              speciesData?['scientificName'],
+          try {
+            if (findingData['location'] != null) {
+              GeoPoint geoPoint = findingData['location'];
+              latitude = geoPoint.latitude;
+              longitude = geoPoint.longitude;
+            } else {
+              Random random = Random();
+              longitude = random.nextDouble() * 10;
+              latitude = random.nextDouble() * 10;
+            }
+            PlantFinding pFindingInfo = PlantFinding(
+              LatLng(latitude, longitude),
+              findingData['imageUrl'] ?? '',
             );
-            plantFindings.putIfAbsent(plantSpecie, () => []);
-            plantFindings[plantSpecie]?.add(pFindingInfo);
+
+            final speciesId = findingData['plantSpeciesId'];
+            final speciesDoc =
+                await FirebaseFirestore.instance
+                    .collection('plantSpecies')
+                    .doc(speciesId)
+                    .get();
+            if (speciesDoc.exists) {
+              final speciesData = speciesDoc.data();
+              PlantSpecie plantSpecie = PlantSpecie(
+                speciesData?['commonName'],
+                speciesData?['scientificName'],
+              );
+              plantFindings.putIfAbsent(plantSpecie, () => []);
+              plantFindings[plantSpecie]?.add(pFindingInfo);
+            }
+          } catch (e) {
+            //failed inside query for plant finding
           }
         }
+
         setState(() {
           _plantFindings = plantFindings;
         });
-
-        final size = _plantFindings.length;
-        print("Found $size plantFindings");
       }
     } catch (e) {
-      print(e.toString());
-      print("Failed query");
+      //failed initial query for user
     }
   }
 
@@ -142,51 +144,27 @@ class _MapPageState extends State<MapPage> {
     return Scaffold(
       body: Stack(
         children: [
-          /*Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              TextField(
-                controller: _usernameController,
-                decoration: InputDecoration(
-                  labelText: 'Username',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                    borderSide: BorderSide(color: Colors.white, width: 2.0),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10.0),
-                    borderSide: BorderSide(color: Colors.white, width: 2.0),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(20.0),
-                    borderSide: BorderSide(color: Colors.white, width: 2.0),
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 16),
-              TextButton(
-                onPressed: () {
-                  String username = _usernameController.text.trim();
-                  _fetchPins(username);
-                },
-                child: Text(
-                  'Search',
-                  style: TextStyle(fontSize: 24, color: Colors.grey),
-                ),
-              ),
-            ],
-          ),*/
           FlutterMap(
             options: MapOptions(
               initialCenter: LatLng(41.1579, -8.6291), // Porto, Portugal
-              initialZoom: 11,
-              minZoom: 0,
-              maxZoom: 7.2,
+              initialZoom: 2,
+              minZoom: 2,
+              maxZoom: 16,
               interactionOptions: const InteractionOptions(
                 flags: ~InteractiveFlag.doubleTapZoom,
               ),
+              onPositionChanged: (position, _) {
+                if (position.zoom != null) {
+                  setState(() {
+                    _lastZoom = _currentZoom;
+                    _currentZoom = position.zoom;
+                    if (_lastZoom <= _thresholdZoom !=
+                        _currentZoom <= _thresholdZoom) {
+                      _createMarkers();
+                    }
+                  });
+                }
+              },
             ),
             children: [
               TileLayer(
@@ -194,61 +172,38 @@ class _MapPageState extends State<MapPage> {
                 subdomains: ['a', 'b', 'c'],
                 userAgentPackageName: 'dev.fleaflet.flutter_map.example',
               ),
-              MarkerLayer(markers: _markers),
+              MarkerLayer(markers: _markers, rotate: true),
             ],
           ),
-          Positioned(
-            top: 40,
-            left: 20,
-            right: 160,
-            child: TextField(
-              controller: _usernameController,
-              decoration: InputDecoration(
-                labelText: 'Username',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.0),
-                  borderSide: BorderSide(color: Colors.white, width: 2.0),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10.0),
-                  borderSide: BorderSide(color: Colors.white, width: 2.0),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(20.0),
-                  borderSide: BorderSide(color: Colors.white, width: 2.0),
-                ),
-                filled: true,
-                fillColor: Colors.white,
-              ),
-            ),
-          ),
-          Positioned(
-            top: 45,
-            left: 300,
-            right: 30,
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF307BDD), // Blue
-                    Color(0xFF5FBF00),
-                  ],
-                ),
-                borderRadius: BorderRadius.circular(10.0),
-              ),
-              child: TextButton(
-                onPressed: () async {
-                  String username = _usernameController.text.trim();
-                  await _fetchPins(username);
-                  print("Done pins");
-                  _createMarkers();
-                  print(_markers.length);
-                },
-
-                child: Text(
-                  'Search',
-                  style: TextStyle(fontSize: 16, color: Colors.white),
-                ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _usernameController,
+                      onSubmitted: (value) async {
+                        await _fetchPins(value.trim());
+                        _createMarkers();
+                      },
+                      decoration: InputDecoration(
+                        hintText: 'Search...',
+                        filled: true,
+                        fillColor: Colors.white,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(24),
+                          borderSide: BorderSide.none,
+                        ),
+                        prefixIcon: Icon(Icons.search),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -264,56 +219,70 @@ class _MapPageState extends State<MapPage> {
     setState(() {
       _markers.remove(_selectedDisplay);
       _selectedDisplay = Marker(
-        width: 200,
+        width:
+            max(
+              plantSpecie.commonName.length * 14,
+              plantSpecie.scientificName.length * 10,
+            ) +
+            30,
         height: 70,
         point: plantFindingInfo.location,
-        child: Container(
-          padding: EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30.0),
-            boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
-          ),
-          child: Row(
-            children: [
-              ClipOval(
-                child:
-                    plantFindingInfo.image != ''
-                        ? Image.network(
-                          plantFindingInfo.image,
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                        )
-                        : Container(
-                          color: Colors.green.shade200,
-                          width: 50,
-                          height: 50,
-                          child: Center(
-                            child: Icon(
-                              Icons.image,
-                              size: 20,
-                              color: Colors.white,
+        child: GestureDetector(
+          onTap: () {
+            setState(() {
+              _markers.remove(_selectedDisplay);
+            });
+          },
+          child: Container(
+            padding: EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(30.0),
+              boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 4)],
+            ),
+            child: Row(
+              children: [
+                ClipOval(
+                  child:
+                      plantFindingInfo.image != ''
+                          ? Image.network(
+                            plantFindingInfo.image,
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.cover,
+                          )
+                          : Container(
+                            color: Colors.green.shade200,
+                            width: 50,
+                            height: 50,
+                            child: Center(
+                              child: Icon(
+                                Icons.image,
+                                size: 20,
+                                color: Colors.white,
+                              ),
                             ),
                           ),
-                        ),
-              ),
-              const SizedBox(width: 10),
-              Column(
-                children: [
-                  Text(
-                    plantSpecie.commonName,
-                    style: TextStyle(fontSize: 16, color: Colors.black),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  Text(
-                    plantSpecie.scientificName,
-                    style: TextStyle(fontSize: 12, color: Colors.black),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ],
+                ),
+                const SizedBox(width: 10),
+                Column(
+                  children: [
+                    Text(
+                      plantSpecie.commonName,
+                      style: TextStyle(fontSize: 16, color: Colors.black),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    Text(
+                      plantSpecie.scientificName,
+                      style: TextStyle(fontSize: 12, color: Colors.black),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -324,31 +293,75 @@ class _MapPageState extends State<MapPage> {
   Marker buildMarker(
     BuildContext context,
     PlantFinding plantFindingInfo,
-    PlantSpecie specie,
+    PlantSpecie plantSpecieInfo,
+    double currentZoom,
+    double zoomThreshold,
   ) {
+    return buildZoomAwareMarker(
+      currentZoom: currentZoom,
+      zoomThreshold: zoomThreshold,
+      plantFindingInfo: plantFindingInfo,
+      plantSpecieInfo: plantSpecieInfo,
+    );
+  }
+
+  Marker buildZoomAwareMarker({
+    required double currentZoom,
+    required double zoomThreshold,
+    required PlantFinding plantFindingInfo,
+    required PlantSpecie plantSpecieInfo,
+  }) {
+    bool showDetailed = currentZoom >= zoomThreshold;
     return Marker(
       point: plantFindingInfo.location,
-      width: 12,
-      height: 12,
-      rotate: false,
+      width: showDetailed ? 70 : 12,
+      height: showDetailed ? 70 : 12,
+      rotate: true,
       child: GestureDetector(
         onTap: () async {
-          final commonName = specie.commonName;
-          final scientificName = specie.scientificName;
-          print('$commonName pin was tapped');
-          final latitude = plantFindingInfo.location.latitude;
-          final longitude = plantFindingInfo.location.longitude;
-          Utils.printMessage(
-            context,
-            'user pressed $scientificName on $latitude, $longitude',
-            Colors.green,
-          );
-          _createOnSelection(plantFindingInfo, specie);
+          _createOnSelection(plantFindingInfo, plantSpecieInfo);
         },
-        child: DecoratedBox(
-          decoration: BoxDecoration(color: Colors.red, shape: BoxShape.circle),
-          child: Icon(Icons.album, size: 10, color: Colors.green),
-        ),
+        child:
+            showDetailed
+                ? Container(
+                  padding: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(30.0),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black26, blurRadius: 4),
+                    ],
+                  ),
+                  child: ClipOval(
+                    child:
+                        plantFindingInfo.image != ''
+                            ? Image.network(
+                              plantFindingInfo.image,
+                              width: 50,
+                              height: 50,
+                              fit: BoxFit.cover,
+                            )
+                            : Container(
+                              color: Colors.green.shade200,
+                              width: 50,
+                              height: 50,
+                              child: Center(
+                                child: Icon(
+                                  Icons.image,
+                                  size: 20,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                  ),
+                )
+                : DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Colors.green,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.album, size: 10, color: Colors.white),
+                ),
       ),
     );
   }
