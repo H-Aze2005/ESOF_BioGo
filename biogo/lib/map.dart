@@ -3,7 +3,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
-import 'utils.dart';
 import 'dart:math';
 
 class PlantSpecie {
@@ -45,7 +44,11 @@ class _MapPageState extends State<MapPage> {
   }
 
   void _createMarkers() {
+    bool addLater = false;
     setState(() {
+      if (_markers.contains(_selectedDisplay)) {
+        addLater = true;
+      }
       _markers.clear();
       for (var entry in _plantFindings.entries) {
         for (var pFindingInfo in entry.value) {
@@ -59,6 +62,9 @@ class _MapPageState extends State<MapPage> {
             ),
           );
         }
+      }
+      if (addLater) {
+        _markers.add(_selectedDisplay);
       }
     });
   }
@@ -154,16 +160,14 @@ class _MapPageState extends State<MapPage> {
                 flags: ~InteractiveFlag.doubleTapZoom,
               ),
               onPositionChanged: (position, _) {
-                if (position.zoom != null) {
-                  setState(() {
-                    _lastZoom = _currentZoom;
-                    _currentZoom = position.zoom;
-                    if (_lastZoom <= _thresholdZoom !=
-                        _currentZoom <= _thresholdZoom) {
-                      _createMarkers();
-                    }
-                  });
-                }
+                setState(() {
+                  _lastZoom = _currentZoom;
+                  _currentZoom = position.zoom;
+                  if (_lastZoom <= _thresholdZoom !=
+                      _currentZoom <= _thresholdZoom) {
+                    _createMarkers();
+                  }
+                });
               },
             ),
             children: [
