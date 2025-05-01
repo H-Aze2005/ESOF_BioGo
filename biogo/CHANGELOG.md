@@ -3,6 +3,7 @@
 ## [1.0.2] - 2025-05-2
 ### Added
 - Generating plant common name and description using Gemini AI
+- Added points system, awarded through the identification of plants, with diminishing returns for the identification of plants species already found.
 
 ### Fixes
 - Fixed padding on plant names (common and scientific) on gallery cards
