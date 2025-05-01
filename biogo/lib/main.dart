@@ -46,7 +46,7 @@ class _MainScreenState extends State<MainScreen> {
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
-      Home(),
+      Home(isVisible: _selectedIndex == 0),
       CameraPage(isActive: _selectedIndex == 1),
       MapPage(),
       RankingPage(),
