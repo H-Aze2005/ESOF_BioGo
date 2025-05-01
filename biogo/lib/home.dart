@@ -4,8 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class Home extends StatefulWidget {
+  final bool isVisible;
+
+  const Home({super.key, required this.isVisible});
+
   @override
-  _HomeState createState() => _HomeState();
+  State<Home> createState() => _HomeState();
 }
 
 class _HomeState extends State<Home> {
@@ -14,11 +18,21 @@ class _HomeState extends State<Home> {
   String _searchQuery = '';
   String _sortOption = 'Latest';
   List<Map<String, dynamic>> _filteredSpecies = [];
+  bool _wasVisible = false;
 
   @override
   void initState() {
     super.initState();
     _fetchUsername().then((_) => _fetchUserSpecies());
+  }
+
+  @override
+  void didUpdateWidget(covariant Home oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isVisible && !_wasVisible) {
+      _fetchUserSpecies();
+    }
+    _wasVisible = widget.isVisible;
   }
 
   Future<void> _fetchUsername() async {
