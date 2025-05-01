@@ -4,6 +4,7 @@ import 'dart:io';
 import 'services/api_service.dart';
 import 'services/user_service.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'widgets/plantPage.dart';
 
 
 class Home extends StatefulWidget {
@@ -15,6 +16,7 @@ class _HomeState extends State<Home> {
   File? _image;
   String _result = '';
   String _username = '';
+  Map<String, dynamic> selectPlant = {};
   List<Map<String, dynamic>> _userSpecies = [];
 
   final ApiService _apiService = ApiService();
@@ -22,6 +24,7 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
+    // TODO: can delete the first fetchUsername() ?
     _fetchUsername(); // Fetch the username when the page initializes
     _fetchUsername().then((_) => _fetchUserSpecies());
   }
@@ -82,8 +85,17 @@ class _HomeState extends State<Home> {
     }
   }
 
+  Future<void> _setSelectPlant(Map<String, dynamic> plant) async {
+    setState(() {
+      selectPlant = plant;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (selectPlant['commonName'] != null) { // if display plant page
+      return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant);
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(_username),
@@ -134,69 +146,74 @@ class _HomeState extends State<Home> {
                         final plant = _userSpecies[index];
                         final imageUrl = plant['imageUrl'];
 
-                        return Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color.fromRGBO(48, 123, 221, 0.2),
-                                blurRadius: 6,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // Image
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: AspectRatio(
-                                  aspectRatio: 1, // ensures the image is square
-                                  child: imageUrl != null
-                                      ? Image.network(
-                                          imageUrl,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Container(
-                                          color: Colors.green.shade200,
-                                          child: Center(
-                                            child: Icon(
-                                              Icons.image,
-                                              size: 48,
-                                              color: Colors.white,
+                        // Plant card
+                        return GestureDetector(
+                          onTap: () => {_setSelectPlant(plant)},
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color.fromRGBO(48, 123, 221, 0.2),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // Image
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: AspectRatio(
+                                    aspectRatio: 1, // ensures the image is square
+                                    child: imageUrl != null
+                                        ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Container(
+                                            color: Colors.green.shade200,
+                                            child: Center(
+                                              child: Icon(
+                                                Icons.image,
+                                                size: 48,
+                                                color: Colors.white,
+                                              ),
                                             ),
                                           ),
+                                  ),
+                                ),
+
+                                // Plant info
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        plant['commonName'] ?? 'Unknown',
+                                        style: GoogleFonts.montserrat(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 18,
                                         ),
-                                ),
-                              ),
-                              // Plant info
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      plant['commonName'] ?? 'Unknown',
-                                      style: GoogleFonts.montserrat(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 18,
                                       ),
-                                    ),
-                                    Text(
-                                      plant['scientificName'] ?? '',
-                                      style: GoogleFonts.montserrat(
-                                        fontStyle: FontStyle.italic,
-                                        fontSize: 11,
-                                        color: Colors.grey[700],
+                                      Text(
+                                        plant['scientificName'] ?? '',
+                                        style: GoogleFonts.montserrat(
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 11,
+                                          color: Colors.grey[700],
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
-                          ),
+                              ],
+                            ),
+                          )
                         );
                       },
                     ),

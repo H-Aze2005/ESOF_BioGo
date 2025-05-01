@@ -52,6 +52,8 @@ class UserService {
           'imageUrl': findingData['imageUrl'],
           'findingId': findingDoc.id,
           'timestamp': findingData['timestamp'],
+          'location': findingData['location'],
+          'images': findingData['images'],
         };
         speciesList.add(mergedData);
       }
