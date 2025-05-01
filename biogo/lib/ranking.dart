@@ -1,17 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class RankingPage extends StatelessWidget {
-  final List<Player> players = [
-    Player(name: 'Alice', captures: 3, points: 120),
-    Player(name: 'Bob', captures: 5, points: 200),
-    Player(name: 'Charlie', captures: 1, points: 30),
-    Player(name: 'Diana', captures: 4, points: 150),
-    Player(name: 'Eduardo', captures: 2, points: 90),
-  ];
 
-  RankingPage({super.key}) {
-    players.sort((a,b) => b.points.compareTo(a.points));
-  }
+  const RankingPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +40,33 @@ class RankingPage extends StatelessWidget {
 
           // List of players
           Padding(
-              padding: const EdgeInsets.only(top: 70),
-              child: PlayerList(players: players),
+            padding: const EdgeInsets.only(top: 70),
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .orderBy('points', descending: true)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return Center(child: Text('No players found.'));
+                }
+
+                final players = snapshot.data!.docs.map((doc) {
+                  final data = doc.data() as Map<String, dynamic>;
+                  return Player(
+                    name: data['username'] ?? 'Unknown',
+                    captures: data['species'] ?? 0,
+                    points: data['points'] ?? 0,
+                  );
+                }).toList();
+
+                return PlayerList(players: players);
+              },
+            ),
           ),
 
         ],
