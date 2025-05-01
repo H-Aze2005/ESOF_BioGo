@@ -157,11 +157,6 @@ Scenario: User views their findings on the map
 - When the user taps on a map pin
 - Then detailed information about the selected plant should appear
 
-Scenario: User views summary clusters on the map
-- Given the user is on the interactive map screen
-- And the map is zoomed out
-- When the map clusters pins into summary groups
-- Then each cluster should display the number of findings it represents
 ```
 
 ```gherkin
