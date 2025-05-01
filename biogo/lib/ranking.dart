@@ -55,16 +55,41 @@ class RankingPage extends StatelessWidget {
                   return Center(child: Text('No players found.'));
                 }
 
-                final players = snapshot.data!.docs.map((doc) {
-                  final data = doc.data() as Map<String, dynamic>;
-                  return Player(
-                    name: data['username'] ?? 'Unknown',
-                    captures: data['species'] ?? 0,
-                    points: data['points'] ?? 0,
-                  );
-                }).toList();
+                final users = snapshot.data!.docs;
 
-                return PlayerList(players: players);
+                return FutureBuilder<List<Player>>(
+                  future: Future.wait(users.map((userDoc) async {
+                    final userData = userDoc.data() as Map<String, dynamic>;
+                    final userId = userDoc.id;
+
+                    // Fetch the species map from plantUserFindings
+                    final plantUserFindingsDoc = await FirebaseFirestore.instance
+                        .collection('plantUserFindings')
+                        .doc(userId)
+                        .get();
+
+                    final speciesMap = plantUserFindingsDoc.data()?['species'] as Map<String, dynamic>? ?? {};
+                    final speciesCount = speciesMap.length;
+
+                    return Player(
+                      name: userData['username'] ?? 'Unknown',
+                      species: speciesCount,
+                      points: userData['points'] ?? 0,
+                    );
+                  }).toList()),
+                  builder: (context, futureSnapshot) {
+                    if (futureSnapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+
+                    if (!futureSnapshot.hasData || futureSnapshot.data!.isEmpty) {
+                      return Center(child: Text('No players found.'));
+                    }
+
+                    final players = futureSnapshot.data!;
+                    return PlayerList(players: players);
+                  },
+                );
               },
             ),
           ),
@@ -77,12 +102,12 @@ class RankingPage extends StatelessWidget {
 
 class Player {
   final String name;
-  final int captures;
+  final int species;
   final int points;
 
   Player({
     required this.name,
-    required this.captures,
+    required this.species,
     required this.points,
   });
 }
@@ -116,7 +141,7 @@ class PlayerList extends StatelessWidget {
                 ),
                 SizedBox(width: 15),
                 CircleAvatar(
-                  backgroundColor: Color.fromRGBO((player.name.length*23) % 255, (player.points*29) % 255, (player.captures*19) % 255, 1),
+                  backgroundColor: Color.fromRGBO((player.name.length*23) % 255, (player.points*29) % 255, (player.species*19) % 255, 1),
                   child: Text(player.name[0]),
                 ),
               ],
@@ -127,7 +152,7 @@ class PlayerList extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            subtitle: Text('Captures: ${player.captures}${index < 3 ? ' • Points: ${player.points}' : ''}'),
+            subtitle: Text('Species: ${player.species}${index < 3 ? ' • Points: ${player.points}' : ''}'),
             trailing: index < 3
               ? Container(
                 decoration: BoxDecoration(

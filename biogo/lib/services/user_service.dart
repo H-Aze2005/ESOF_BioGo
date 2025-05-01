@@ -67,6 +67,7 @@ class UserService {
 
     final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
     final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
 
     QuerySnapshot plantQuery = await plantSpeciesRef
         .where('scientificName', isEqualTo: plantName)
@@ -99,6 +100,26 @@ class UserService {
       'findingLocation': 'Unknown',
       'timestamp': FieldValue.serverTimestamp(),
     });
+
+    // Update or create entry in plantUserFindings
+    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
+
+    if (userFindingsDoc.exists) {
+      // Update existing entry
+      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
+      if (speciesMap.containsKey(plantSpeciesId)) {
+        speciesMap[plantSpeciesId] += 1;
+      } else {
+        speciesMap[plantSpeciesId] = 1;
+      }
+      await plantUserFindingsRef.doc(user.uid).update({'species': speciesMap});
+    } else {
+      // Create new entry
+      await plantUserFindingsRef.doc(user.uid).set({
+        'userID': user.uid,
+        'species': {plantSpeciesId: 1},
+      });
+    }
   }
 
   Future<void> addSpeciesToCollection(List<File> images, String plantName) async {
@@ -107,6 +128,8 @@ class UserService {
 
     final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
     final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
+
 
     QuerySnapshot plantQuery = await plantSpeciesRef
         .where('scientificName', isEqualTo: plantName)
@@ -160,5 +183,25 @@ class UserService {
       'location': GeoPoint(position.latitude, position.longitude),
       'timestamp': FieldValue.serverTimestamp(),
     });
+
+    // Update or create entry in plantUserFindings
+    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
+
+    if (userFindingsDoc.exists) {
+      // Update existing entry
+      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
+      if (speciesMap.containsKey(plantSpeciesId)) {
+        speciesMap[plantSpeciesId] += 1;
+      } else {
+        speciesMap[plantSpeciesId] = 1;
+      }
+      await plantUserFindingsRef.doc(user.uid).update({'species': speciesMap});
+    } else {
+      // Create new entry
+      await plantUserFindingsRef.doc(user.uid).set({
+        'userID': user.uid,
+        'species': {plantSpeciesId: 1},
+      });
+    }
   }
 }
