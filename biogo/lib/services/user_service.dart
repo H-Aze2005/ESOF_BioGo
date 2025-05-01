@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:biogo/services/points_calculations.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -67,6 +68,7 @@ class UserService {
 
     final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
     final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
 
     QuerySnapshot plantQuery = await plantSpeciesRef
         .where('scientificName', isEqualTo: plantName)
@@ -99,6 +101,26 @@ class UserService {
       'findingLocation': 'Unknown',
       'timestamp': FieldValue.serverTimestamp(),
     });
+
+    // Update or create entry in plantUserFindings
+    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
+
+    if (userFindingsDoc.exists) {
+      // Update existing entry
+      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
+      if (speciesMap.containsKey(plantSpeciesId)) {
+        speciesMap[plantSpeciesId] += 1;
+      } else {
+        speciesMap[plantSpeciesId] = 1;
+      }
+      await plantUserFindingsRef.doc(user.uid).update({'species': speciesMap});
+    } else {
+      // Create new entry
+      await plantUserFindingsRef.doc(user.uid).set({
+        'userID': user.uid,
+        'species': {plantSpeciesId: 1},
+      });
+    }
   }
 
   Future<void> addSpeciesToCollection(List<File> images, String plantName) async {
@@ -107,6 +129,8 @@ class UserService {
 
     final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
     final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
+    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
+    final usersRef = FirebaseFirestore.instance.collection('users');
 
     QuerySnapshot plantQuery = await plantSpeciesRef
         .where('scientificName', isEqualTo: plantName)
@@ -160,5 +184,83 @@ class UserService {
       'location': GeoPoint(position.latitude, position.longitude),
       'timestamp': FieldValue.serverTimestamp(),
     });
+
+    // Update or create entry in plantUserFindings
+    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
+
+    bool alreadyIdentified = false;
+    int timesIdentified = 0;
+
+    if (userFindingsDoc.exists) {
+      // Update existing entry
+      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
+      if (speciesMap.containsKey(plantSpeciesId)) {
+        alreadyIdentified = true;
+        timesIdentified = speciesMap[plantSpeciesId];
+        speciesMap[plantSpeciesId] += 1;
+      } else {
+        speciesMap[plantSpeciesId] = 1;
+      }
+      await plantUserFindingsRef.doc(user.uid).update({'species': speciesMap});
+    } else {
+      // Create new entry
+      await plantUserFindingsRef.doc(user.uid).set({
+        'userID': user.uid,
+        'species': {plantSpeciesId: 1},
+      });
+    }
+    // Calculate points using PointsCalculations
+    final pointsCalculator = PointsCalculations();
+    final pointsEarned = pointsCalculator.calculatePoints(
+      alreadyIdentified: alreadyIdentified,
+      timesIdentified: timesIdentified,
+    );
+
+    // Update user's points in the users collection
+    final userDoc = await usersRef.doc(user.uid).get();
+    if (userDoc.exists) {
+      final currentPoints = userDoc.data()?['points'] ?? 0;
+      await usersRef.doc(user.uid).update({
+        'points': currentPoints + pointsEarned,
+      });
+    }
+  }
+  Future<int> calculatePointsForSpecies(String scientificName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception("No user logged in.");
+
+    final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
+    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
+
+    // Convert the scientific name into the corresponding plantSpeciesId
+    final plantQuery = await plantSpeciesRef
+        .where('scientificName', isEqualTo: scientificName)
+        .get();
+
+    if (plantQuery.docs.isEmpty) {
+      throw Exception("Plant species with scientific name '$scientificName' not found.");
+    }
+
+    final plantSpeciesId = plantQuery.docs.first.id;
+
+    // Fetch the user's plantUserFindings document
+    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
+
+    bool alreadyIdentified = false;
+    int timesIdentified = 0;
+
+    if (userFindingsDoc.exists) {
+      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
+      if (speciesMap.containsKey(plantSpeciesId)) {
+        alreadyIdentified = true;
+        timesIdentified = speciesMap[plantSpeciesId];
+      }
+    }
+
+    final pointsCalculator = PointsCalculations();
+    return pointsCalculator.calculatePoints(
+      alreadyIdentified: alreadyIdentified,
+      timesIdentified: timesIdentified,
+    );
   }
 }

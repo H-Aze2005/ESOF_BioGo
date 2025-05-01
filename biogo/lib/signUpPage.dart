@@ -129,6 +129,7 @@ class _SignUpPageState extends State<SignUpPage> {
         'username': username,
         'email': email,
         'createdAt': FieldValue.serverTimestamp(),
+        'points': 0,
       });
 
       // Navigate to the main screen

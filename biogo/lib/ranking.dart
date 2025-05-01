@@ -1,17 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 class RankingPage extends StatelessWidget {
-  final List<Player> players = [
-    Player(name: 'Alice', captures: 3, points: 120),
-    Player(name: 'Bob', captures: 5, points: 200),
-    Player(name: 'Charlie', captures: 1, points: 30),
-    Player(name: 'Diana', captures: 4, points: 150),
-    Player(name: 'Eduardo', captures: 2, points: 90),
-  ];
 
-  RankingPage({super.key}) {
-    players.sort((a,b) => b.points.compareTo(a.points));
-  }
+  const RankingPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +40,58 @@ class RankingPage extends StatelessWidget {
 
           // List of players
           Padding(
-              padding: const EdgeInsets.only(top: 70),
-              child: PlayerList(players: players),
+            padding: const EdgeInsets.only(top: 70),
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('users')
+                  .orderBy('points', descending: true)
+                  .snapshots(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return Center(child: CircularProgressIndicator());
+                }
+
+                if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+                  return Center(child: Text('No players found.'));
+                }
+
+                final users = snapshot.data!.docs;
+
+                return FutureBuilder<List<Player>>(
+                  future: Future.wait(users.map((userDoc) async {
+                    final userData = userDoc.data() as Map<String, dynamic>;
+                    final userId = userDoc.id;
+
+                    // Fetch the species map from plantUserFindings
+                    final plantUserFindingsDoc = await FirebaseFirestore.instance
+                        .collection('plantUserFindings')
+                        .doc(userId)
+                        .get();
+
+                    final speciesMap = plantUserFindingsDoc.data()?['species'] as Map<String, dynamic>? ?? {};
+                    final speciesCount = speciesMap.length;
+
+                    return Player(
+                      name: userData['username'] ?? 'Unknown',
+                      species: speciesCount,
+                      points: userData['points'] ?? 0,
+                    );
+                  }).toList()),
+                  builder: (context, futureSnapshot) {
+                    if (futureSnapshot.connectionState == ConnectionState.waiting) {
+                      return Center(child: CircularProgressIndicator());
+                    }
+
+                    if (!futureSnapshot.hasData || futureSnapshot.data!.isEmpty) {
+                      return Center(child: Text('No players found.'));
+                    }
+
+                    final players = futureSnapshot.data!;
+                    return PlayerList(players: players);
+                  },
+                );
+              },
+            ),
           ),
 
         ],
@@ -60,12 +102,12 @@ class RankingPage extends StatelessWidget {
 
 class Player {
   final String name;
-  final int captures;
+  final int species;
   final int points;
 
   Player({
     required this.name,
-    required this.captures,
+    required this.species,
     required this.points,
   });
 }
@@ -99,7 +141,7 @@ class PlayerList extends StatelessWidget {
                 ),
                 SizedBox(width: 15),
                 CircleAvatar(
-                  backgroundColor: Color.fromRGBO((player.name.length*23) % 255, (player.points*29) % 255, (player.captures*19) % 255, 1),
+                  backgroundColor: Color.fromRGBO((player.name.length*23) % 255, (player.points*29) % 255, (player.species*19) % 255, 1),
                   child: Text(player.name[0]),
                 ),
               ],
@@ -110,7 +152,7 @@ class PlayerList extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            subtitle: Text('Captures: ${player.captures}${index < 3 ? ' • Points: ${player.points}' : ''}'),
+            subtitle: Text('Species: ${player.species}${index < 3 ? ' • Points: ${player.points}' : ''}'),
             trailing: index < 3
               ? Container(
                 decoration: BoxDecoration(
