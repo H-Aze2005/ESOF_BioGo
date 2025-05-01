@@ -101,6 +101,10 @@ class _CameraPageState extends State<CameraPage> {
 
       final plantName = species['scientificNameWithoutAuthor'];
 
+      // Call addSpeciesToCollection and get the points earned
+      final plantSpeciesId = species['scientificNameWithoutAuthor'];
+      int pointsEarned = await _userService.calculatePointsForSpecies(plantSpeciesId);
+
       // Show result in a dialog
       showDialog(
         context: context,
@@ -153,7 +157,7 @@ class _CameraPageState extends State<CameraPage> {
                             colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
                           ).createShader(bounds),
                           child: Text(
-                            '+3 pts',
+                            '+$pointsEarned pts',
                             style: GoogleFonts.montserrat(
                               fontWeight: FontWeight.bold,
                               fontSize: 16,
