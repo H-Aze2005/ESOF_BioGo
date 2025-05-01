@@ -1,7 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
-import 'dart:io';
-import 'services/api_service.dart';
 import 'services/user_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -12,20 +9,15 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  File? _image;
-  String _result = '';
   String _username = '';
   List<Map<String, dynamic>> _userSpecies = [];
   String _searchQuery = '';
   String _sortOption = 'Latest';
   List<Map<String, dynamic>> _filteredSpecies = [];
 
-  final ApiService _apiService = ApiService();
-
   @override
   void initState() {
     super.initState();
-    _fetchUsername(); // Fetch the username when the page initializes
     _fetchUsername().then((_) => _fetchUserSpecies());
   }
 
@@ -52,37 +44,6 @@ class _HomeState extends State<Home> {
       _applyFilters();
     } catch (e) {
       print('Error fetching user species: $e');
-    }
-  }
-
-  Future<void> _pickImage() async {
-    final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
-
-    if (pickedFile != null) {
-      setState(() {
-        _image = File(pickedFile.path);
-      });
-
-      // Identify the plant
-      String result = await _apiService.identifyPlant(_image!);
-
-      // Save the result to Firestore
-      await _savePlantFinding(result);
-
-      setState(() {
-        _result = result;
-      });
-    }
-  }
-
-  Future<void> _savePlantFinding(String plantName) async {
-    try {
-      if (_image == null) return;
-      await UserService.savePlantFinding(_image!, plantName);
-      await _fetchUserSpecies();
-      print("Plant finding saved successfully!");
-    } catch (e) {
-      print("Error saving plant finding: $e");
     }
   }
 
@@ -115,7 +76,6 @@ class _HomeState extends State<Home> {
     });
   }
 
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -141,18 +101,6 @@ class _HomeState extends State<Home> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _image == null
-                  ? Text('No image selected.')
-                  : SizedBox(
-                      height: 150,
-                      child: Image.file(_image!, fit: BoxFit.cover),
-                    ),
-                ElevatedButton(
-                  onPressed: _pickImage,
-                  child: Text('Pick Image'),
-                ),
-                Text(_result),
-                SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
                   child: Row(
