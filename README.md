@@ -347,6 +347,9 @@ For the following sprints, we'll take more precautions to avoid this problem, su
 - Spend the last two days testing the product.
 
 ### Sprint 2
+<p align="center" justify="center">
+  <img src="documentation/Sprint_2_Beginning.jpg">
+</p>
 
 ### Sprint 3
 
