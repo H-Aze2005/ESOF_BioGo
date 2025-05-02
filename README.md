@@ -338,6 +338,8 @@ You can find below information and references related with the project managemen
   <img src="documentation/Sprint_1_End.png">
 </p>
 
+#### Retrospective - Sprint 1
+
 In this sprint, we weren't able to finish all the issues in the backlog, mainly due to merge problems and issue dependencies.
 
 For the following sprints, we'll take more precautions to avoid this problem, such as:
@@ -351,8 +353,21 @@ For the following sprints, we'll take more precautions to avoid this problem, su
   <img src="documentation/Sprint_2_Beginning.jpg">
 </p>
 
+<p align="center" justify="center">
+  <img src="documentation/Sprint_2_End.png">
+</p>
+
+#### Retrospective - Sprint 2
+
+This sprint went a lot better than the last. We were more organized and were able to split the tasks so that no one was dependent on someone else.
+
+The demo did not go very smoothly due to lack of preparation. For the following sprint we will prepare the demo to show all implemented features in a single device without any hiccups.
+
 ### Sprint 3
 
-### Sprint 4
+<p align="center" justify="center">
+  <img src="documentation/Sprint_3_Beginning.png">
+</p>
+
 
 ### Final Release
