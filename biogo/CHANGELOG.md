@@ -4,6 +4,8 @@
 ### Added
 - Generating plant common name and description using Gemini AI
 - Added points system, awarded through the identification of plants, with diminishing returns for the identification of plants species already found.
+- Sign up page is now responsive to errors.
+- Added full functionality for map, displaying user's location, pins for each plant finding and a search bar to allow the user to see other user's pins.
 
 ### Fixes
 - Fixed padding on plant names (common and scientific) on gallery cards
