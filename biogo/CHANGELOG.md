@@ -8,6 +8,7 @@
 - Added full functionality for map, displaying user's location, pins for each plant finding and a search bar to allow the user to see other user's plant findings.
 - Added Ranking Page's frontend
 - Added photo gallery to Camera Page
+- Added Plant Page widget that displays the corresponding plant's information
 
 ### Fixes
 - Fixed padding on plant names (common and scientific) on gallery cards

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'services/user_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'widgets/plantPage.dart';
+
 
 class Home extends StatefulWidget {
   final bool isVisible;
@@ -14,6 +16,7 @@ class Home extends StatefulWidget {
 
 class _HomeState extends State<Home> {
   String _username = '';
+  Map<String, dynamic> selectPlant = {};
   List<Map<String, dynamic>> _userSpecies = [];
   String _searchQuery = '';
   String _sortOption = 'Latest';
@@ -90,8 +93,17 @@ class _HomeState extends State<Home> {
     });
   }
 
+  Future<void> _setSelectPlant(Map<String, dynamic> plant) async {
+    setState(() {
+      selectPlant = plant;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (selectPlant['commonName'] != null) { // if display plant page
+      return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant);
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(_username),
@@ -222,7 +234,10 @@ class _HomeState extends State<Home> {
                         final plant = _filteredSpecies[index];
                         final imageUrl = plant['imageUrl'];
 
-                        return Container(
+                        // Plant card
+                        return GestureDetector(
+                            onTap: () => {_setSelectPlant(plant)},
+                        child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
@@ -259,6 +274,7 @@ class _HomeState extends State<Home> {
                                         ),
                                 ),
                               ),
+
                               // Plant info
                               Padding(
                                 padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
@@ -289,6 +305,7 @@ class _HomeState extends State<Home> {
                                 ),
                               ),
                             ],
+                            ),
                           ),
                         );
                       },
