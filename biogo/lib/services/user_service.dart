@@ -64,67 +64,6 @@ class UserService {
     return speciesList;
   }
 
-  static Future<void> savePlantFinding(File image, String plantName) async {
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) throw Exception("No user logged in.");
-
-    final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
-    final plantFindingsRef = FirebaseFirestore.instance.collection('plantFindings');
-    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
-
-    QuerySnapshot plantQuery = await plantSpeciesRef
-        .where('scientificName', isEqualTo: plantName)
-        .get();
-
-    String plantSpeciesId;
-    if (plantQuery.docs.isNotEmpty) {
-      plantSpeciesId = plantQuery.docs.first.id;
-    } else {
-      DocumentReference newPlant = await plantSpeciesRef.add({
-        'scientificName': plantName,
-        'commonName': await GeminiService().generateResponse('return only the comon name (1) of the $plantName'),
-        'description': await GeminiService().generateResponse('return to me a description of the $plantName'),
-      });
-      plantSpeciesId = newPlant.id;
-    }
-
-    final uuid = Uuid().v4();
-    final storageRef = FirebaseStorage.instance
-        .ref()
-        .child('plant_images/${user.uid}/$uuid.jpg');
-
-    await storageRef.putFile(image);
-    final imageUrl = await storageRef.getDownloadURL();
-
-    await plantFindingsRef.add({
-      'userId': user.uid,
-      'plantSpeciesId': plantSpeciesId,
-      'imageUrl': imageUrl,
-      'findingLocation': 'Unknown',
-      'timestamp': FieldValue.serverTimestamp(),
-    });
-
-    // Update or create entry in plantUserFindings
-    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
-
-    if (userFindingsDoc.exists) {
-      // Update existing entry
-      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
-      if (speciesMap.containsKey(plantSpeciesId)) {
-        speciesMap[plantSpeciesId] += 1;
-      } else {
-        speciesMap[plantSpeciesId] = 1;
-      }
-      await plantUserFindingsRef.doc(user.uid).update({'species': speciesMap});
-    } else {
-      // Create new entry
-      await plantUserFindingsRef.doc(user.uid).set({
-        'userID': user.uid,
-        'species': {plantSpeciesId: 1},
-      });
-    }
-  }
-
   Future<void> addSpeciesToCollection(List<File> images, String plantName) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception("No user logged in.");
