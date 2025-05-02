@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
 
 class PlantPage extends StatefulWidget {
   final Map<String, dynamic> plant;
@@ -92,6 +93,27 @@ class _PlantPageState extends State<PlantPage> {
   }
 }
 
+Future<String?> getCityFromLatLng(double latitude, double longitude) async {
+  try {
+    List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
+    if (placemarks.isNotEmpty) {
+      final placemark = placemarks.first;
+      print("LOCATION:");
+      print(placemark.locality ??
+          placemark.subAdministrativeArea ??
+          placemark.administrativeArea ??
+          placemark.country);
+      return placemark.locality ??
+          placemark.subAdministrativeArea ??
+          placemark.administrativeArea ??
+          placemark.country;
+    }
+  } catch (e) {
+    print('Geocoding error: $e');
+  }
+  return null;
+}
+
 
 class PlantDetailSection extends StatefulWidget {
   final Map<String, dynamic> plant;
@@ -103,8 +125,25 @@ class PlantDetailSection extends StatefulWidget {
 }
 
 class _PlantDetailSectionState extends State<PlantDetailSection> {
+  String? city;
   final List<String> tabs = ['Biólogo', 'Calendário Sazonal', 'Poema'];
   int selectedTabIndex = 0;
+
+  void _loadCityName() async {
+    String? _city = await getCityFromLatLng(
+      widget.plant['location'].latitude,
+      widget.plant['location'].longitude,
+    );
+    setState(() {
+      city = _city;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCityName();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -135,7 +174,9 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
               _buildFieldWithIcon(
                 'Encontrada 1 vez',
                 Icons.location_on,
-                '${((widget.plant['location'].latitude * 1000).round()/1000).toString()}, ${((widget.plant['location'].longitude * 1000).round()/1000).toString()}',
+                // '${((widget.plant['location'].latitude * 1000).round()/1000).toString()}, ${((widget.plant['location'].longitude * 1000).round()/1000).toString()}',
+                // getCityFromLatLng(widget.plant['location'].latitude, widget.plant['location'].longitude).toString()
+                city ?? 'Loading...'
               )
             ],
           ),
