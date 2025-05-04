@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.3] - 2025-05-23
+### Added
+- 
+
+### Fixes
+- Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
+- Fixed a bug when calculating the points for plants that were not already in the database
+
 ## [1.0.2] - 2025-05-2
 ### Added
 - Generating plant common name and description using Gemini AI

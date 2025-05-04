@@ -179,7 +179,8 @@ class UserService {
         .get();
 
     if (plantQuery.docs.isEmpty) {
-      throw Exception("Plant species with scientific name '$scientificName' not found.");
+      // throw Exception("Plant species with scientific name '$scientificName' not found.");
+      return 13;
     }
 
     final plantSpeciesId = plantQuery.docs.first.id;

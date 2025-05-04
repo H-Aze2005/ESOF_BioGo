@@ -27,7 +27,6 @@ class _CameraPageState extends State<CameraPage> {
   @override
   void initState() {
     super.initState();
-    _initCamera();
   }
 
   Future<void> _initCamera() async {
