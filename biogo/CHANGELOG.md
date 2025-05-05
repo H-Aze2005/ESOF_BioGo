@@ -7,6 +7,8 @@
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
 - Fixed a bug when calculating the points for plants that were not already in the database
+- Response handling when adding species to collection
+- Flash is not correctly initialized when flipping camera
 
 ## [1.0.2] - 2025-05-2
 ### Added
