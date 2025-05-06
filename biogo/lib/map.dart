@@ -188,7 +188,7 @@ class _MapPageState extends State<MapPage> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.all(12.0),
+              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 32.0),
               child: Row(
                 children: [
                   Expanded(

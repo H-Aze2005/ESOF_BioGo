@@ -1,4 +1,5 @@
 import 'package:biogo/services/user_service.dart';
+import 'package:biogo/widgets/hamburger_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -39,6 +40,8 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   bool darkMode = false;
 
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -76,12 +79,47 @@ class _MainScreenState extends State<MainScreen> {
       RankingPage(),
     ];
     return Scaffold(
+      key: _scaffoldKey,
+      drawer: HamburgerMenu(),
       body: Stack(
         children: [
           IndexedStack(
             index: _selectedIndex,
             children: _pages,
           ),
+
+          // top app bar
+          Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: EdgeInsets.only(top: 10),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  IconButton(
+                    icon: Icon(Icons.menu),
+                    onPressed: () {
+                      _scaffoldKey.currentState?.openDrawer();
+                    },
+                    color: (darkMode && _selectedIndex != 2) ? Colors.white : Color(0xFF1A1A4B),
+                  ),
+                  Text(
+                    'BioGO',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: (darkMode && _selectedIndex != 2) ? Colors.white : Color(0xFF1A1A4B),
+                    ),
+                  ),
+
+                  SizedBox(width: 48), // Placeholder to balance the layout (same width as the icon button)
+                ],
+              ),
+            ),
+          ),
+
+          // bottom app bar
           Align(
             alignment: Alignment.bottomCenter,
             child: MenuWidget(

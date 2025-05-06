@@ -19,28 +19,9 @@ class RankingPage extends StatelessWidget {
             ),
           ),
 
-          // Top bar with App title and icons
-          Positioned(
-            top: 35,
-            left: 0,
-            right: 0,
-            child: Column(
-              children: [
-                Text(
-                  'BioGO',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A4B),
-                  ),
-                )
-              ],
-            ),
-          ),
-
           // List of players
           Padding(
-            padding: const EdgeInsets.only(top: 70),
+            padding: const EdgeInsets.only(top: 30),
             child: StreamBuilder<QuerySnapshot>(
               stream: FirebaseFirestore.instance
                   .collection('users')

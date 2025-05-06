@@ -388,7 +388,7 @@ class _CameraPageState extends State<CameraPage> {
       body: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 85, bottom: 85),
+            padding: const EdgeInsets.only(top: 60, bottom: 85),
             child: Column(
                 children: [
                   Expanded(
@@ -400,20 +400,11 @@ class _CameraPageState extends State<CameraPage> {
 
           // Top bar with App title and icons
           Positioned(
-            top: 35,
+            top: 80,
             left: 0,
             right: 0,
             child: Column(
               children: [
-                Text(
-                  'BioGO',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF1A1A4B),
-                  ),
-                ),
-                SizedBox(height: 30),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
