@@ -136,7 +136,7 @@ class PlayerList extends StatelessWidget {
                 ),
                 SizedBox(width: 15),
                 CircleAvatar(
-                  backgroundColor: Color.fromRGBO((player.name.length*23) % 255, (player.points*29) % 255, (player.species*19) % 255, 1),
+                  backgroundColor: Color(0xffaceca1),
                   child: Text(player.name[0]),
                 ),
               ],
@@ -151,7 +151,6 @@ class PlayerList extends StatelessWidget {
             trailing: index < 3
               ? Container(
                 decoration: BoxDecoration(
-                  // color: Color.fromRGBO(0, 0, 0, 1),
                   color: switch (index) {
                     0 => Color.fromRGBO(255, 231, 14, 1),
                     1 => Color.fromRGBO(192, 192, 192, 1),

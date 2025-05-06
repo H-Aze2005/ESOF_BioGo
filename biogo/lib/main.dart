@@ -39,6 +39,21 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   bool darkMode = false;
+  String _username = '';
+
+  Future<void> _fetchUsername() async {
+    try {
+      String name = await UserService.fetchUsername();
+      setState(() {
+        _username = name;
+      });
+    } catch (e) {
+      print('Error fetching username: $e');
+      setState(() {
+        _username = 'Error';
+      });
+    }
+  }
 
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -68,6 +83,7 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _fetchDarkMode();
+    _fetchUsername();
   }
 
   @override
@@ -80,7 +96,7 @@ class _MainScreenState extends State<MainScreen> {
     ];
     return Scaffold(
       key: _scaffoldKey,
-      drawer: HamburgerMenu(),
+      drawer: HamburgerMenu(darkMode: darkMode, setDarkMode: setDarkMode, scaffoldKey: _scaffoldKey, username: _username),
       body: Stack(
         children: [
           IndexedStack(

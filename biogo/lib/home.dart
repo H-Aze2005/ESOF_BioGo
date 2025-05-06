@@ -16,7 +16,6 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  String _username = '';
   Map<String, dynamic> selectPlant = {};
   List<Map<String, dynamic>> _userSpecies = [];
   String _searchQuery = '';
@@ -27,7 +26,7 @@ class _HomeState extends State<Home> {
   @override
   void initState() {
     super.initState();
-    _fetchUsername().then((_) => _fetchUserSpecies());
+    _fetchUserSpecies();
   }
 
   @override
@@ -37,20 +36,6 @@ class _HomeState extends State<Home> {
       _fetchUserSpecies();
     }
     _wasVisible = widget.isVisible;
-  }
-
-  Future<void> _fetchUsername() async {
-    try {
-      String name = await UserService.fetchUsername();
-      setState(() {
-        _username = name;
-      });
-    } catch (e) {
-      print('Error fetching username: $e');
-      setState(() {
-        _username = 'Error';
-      });
-    }
   }
 
   Future<void> _fetchUserSpecies() async {
@@ -106,9 +91,6 @@ class _HomeState extends State<Home> {
       return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant);
     }
     return Scaffold(
-      // appBar: AppBar(
-      //   title: Text(_username),
-      // ),
       body: Stack(
         children: [
           Container(
