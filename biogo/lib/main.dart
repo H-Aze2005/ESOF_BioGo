@@ -71,9 +71,9 @@ class _MainScreenState extends State<MainScreen> {
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
       Home(isVisible: _selectedIndex == 0, darkMode: darkMode),
-      CameraPage(isActive: _selectedIndex == 1),
-      MapPage(),
-      RankingPage(),
+      CameraPage(isActive: _selectedIndex == 1, darkMode: darkMode),
+      MapPage(darkMode: darkMode),
+      RankingPage(darkMode: darkMode),
     ];
     return Scaffold(
       body: Stack(

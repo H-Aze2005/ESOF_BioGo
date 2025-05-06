@@ -1,15 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class RankingPage extends StatelessWidget {
+class RankingPage extends StatefulWidget {
+  final bool darkMode;
 
-  const RankingPage({super.key});
+  const RankingPage({super.key, required this.darkMode});
+
+  @override
+  _RankingPageState createState() => _RankingPageState();
+}
+
+class _RankingPageState extends State<RankingPage> {
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: Stack(
         children: [
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
+            ),
+          ),
+
           // Background blob
           Positioned(
             bottom: 0,

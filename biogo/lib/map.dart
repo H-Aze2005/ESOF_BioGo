@@ -25,6 +25,10 @@ class PlantFinding {
 }
 
 class MapPage extends StatefulWidget {
+  final bool darkMode;
+
+  const MapPage({super.key, required this.darkMode});
+
   @override
   _MapPageState createState() => _MapPageState();
 }
@@ -32,13 +36,14 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   final TextEditingController _usernameController = TextEditingController();
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
-  List<Marker> _markers = [];
+  final List<Marker> _markers = [];
   Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
   Marker _positionMarker = Marker(point: LatLng(0, 0), child: Text(''));
   double _currentZoom = 0.0;
   final double _thresholdZoom = 14.0;
   double _lastZoom = 0.0;
   LatLng? _currentPosition = null;
+  final FocusNode _focusNode = FocusNode();
 
   final Location _locationController = new Location();
   @override
@@ -47,6 +52,16 @@ class _MapPageState extends State<MapPage> {
     _getLocationUpdates().then((_) => _buildPositionMarker());
     _fetchPins('');
     _fetchPins('').then((_) => _createMarkers());
+    _focusNode.addListener(() {
+      setState(() {}); // Rebuild to reflect focus changes
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _usernameController.dispose();
+    super.dispose();
   }
 
   void _createMarkers() {
@@ -152,15 +167,33 @@ class _MapPageState extends State<MapPage> {
     }
   }
 
+  Widget _darkModeTileBuilder(
+      BuildContext context,
+      Widget tileWidget,
+      TileImage tile,
+      ) {
+    return ColorFiltered(
+      colorFilter: const ColorFilter.matrix(<double>[
+        -0.2126, -0.7152, -0.0722, 0, 255, // Red channel
+        -0.2126, -0.7152, -0.0722, 0, 255, // Green channel
+        -0.2126, -0.7152, -0.0722, 0, 255, // Blue channel
+        0,       0,       0,       1, 0,   // Alpha channel
+      ]),
+      child: tileWidget,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isFocused = _focusNode.hasFocus;
+
     return Scaffold(
       body: Stack(
         children: [
           FlutterMap(
             options: MapOptions(
               initialCenter: LatLng(41.1579, -8.6291), // Porto, Portugal
-              initialZoom: 2,
+              initialZoom: 12,
               minZoom: 2,
               maxZoom: 16,
               interactionOptions: const InteractionOptions(
@@ -182,6 +215,7 @@ class _MapPageState extends State<MapPage> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 subdomains: ['a', 'b', 'c'],
                 userAgentPackageName: 'dev.fleaflet.flutter_map.example',
+                tileBuilder: widget.darkMode ? _darkModeTileBuilder : null,
               ),
               MarkerLayer(markers: _markers, rotate: true),
             ],
@@ -193,15 +227,17 @@ class _MapPageState extends State<MapPage> {
                 children: [
                   Expanded(
                     child: TextField(
+                      focusNode: _focusNode,
                       controller: _usernameController,
                       onSubmitted: (value) async {
                         await _fetchPins(value.trim());
                         _createMarkers();
                       },
                       decoration: InputDecoration(
-                        hintText: 'Search...',
+                        hintText: 'Procure...',
                         filled: true,
-                        fillColor: Colors.white,
+                        fillColor: widget.darkMode ? Color.fromRGBO(32,30,80, isFocused ? 1 : 0.8) : Colors.white,
+                        hintStyle: widget.darkMode ? TextStyle(color: Colors.grey[500]) : null,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
@@ -210,7 +246,7 @@ class _MapPageState extends State<MapPage> {
                           borderRadius: BorderRadius.circular(24),
                           borderSide: BorderSide.none,
                         ),
-                        prefixIcon: Icon(Icons.search),
+                        prefixIcon: widget.darkMode ? Icon(Icons.search, color: Colors.grey[500]) : Icon(Icons.search),
                       ),
                     ),
                   ),

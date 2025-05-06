@@ -7,8 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 
 class CameraPage extends StatefulWidget {
   final bool isActive;
+  final bool darkMode;
 
-  const CameraPage({Key? key, required this.isActive}) : super(key: key);
+  const CameraPage({super.key, required this.isActive, required this.darkMode});
 
   @override
   _CameraPageState createState() => _CameraPageState();
@@ -380,13 +381,40 @@ class _CameraPageState extends State<CameraPage> {
     double screenWidth = MediaQuery.of(context).size.width;
     if (_controller == null || !_controller!.value.isInitialized) {
       return Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+        body: Stack(
+          children: [
+            Container(
+              color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
+              child: Center(child: widget.darkMode ? CircularProgressIndicator(color: Colors.white) : CircularProgressIndicator()),
+            ),
+            Positioned(
+              bottom: 0,
+              right: 0,
+              child: Image.asset(
+                'public/blob.png',
+              ),
+            ),
+          ],
+        )
       );
     }
 
     return Scaffold(
       body: Stack(
         children: [
+          Container(
+            width: double.infinity,
+            decoration: BoxDecoration(
+              color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Image.asset(
+              'public/blob.png',
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(top: 85, bottom: 85),
             child: Column(
