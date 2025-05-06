@@ -130,6 +130,7 @@ class _SignUpPageState extends State<SignUpPage> {
         'email': email,
         'createdAt': FieldValue.serverTimestamp(),
         'points': 0,
+        'darkMode': false,
       });
 
       // Navigate to the main screen

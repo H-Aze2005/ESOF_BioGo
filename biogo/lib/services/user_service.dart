@@ -28,6 +28,22 @@ class UserService {
     }
   }
 
+  static Future<bool> fetchDarkMode() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('uid', isEqualTo: user.uid)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final userDoc = querySnapshot.docs.first;
+        return userDoc.data()['darkMode'] ?? false;
+      }
+    }
+    return false;
+  }
+
   static Future<List<Map<String, dynamic>>> fetchUserSpecies() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return [];

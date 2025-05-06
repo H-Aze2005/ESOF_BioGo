@@ -1,3 +1,4 @@
+import 'package:biogo/services/user_service.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -36,6 +37,7 @@ class MainScreen extends StatefulWidget {
 
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
+  bool darkMode = false;
 
   void _onItemTapped(int index) {
     setState(() {
@@ -43,10 +45,32 @@ class _MainScreenState extends State<MainScreen> {
     });
   }
 
+  void setDarkMode(bool newMode) {
+    setState(() {
+      darkMode = newMode;
+    });
+  }
+
+  Future<void> _fetchDarkMode() async {
+    try {
+      bool mode = await UserService.fetchDarkMode();
+      setDarkMode(mode);
+    } catch (e) {
+      print('Error fetching dark mode: $e');
+      setDarkMode(false);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchDarkMode();
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<Widget> _pages = [
-      Home(isVisible: _selectedIndex == 0),
+      Home(isVisible: _selectedIndex == 0, darkMode: darkMode),
       CameraPage(isActive: _selectedIndex == 1),
       MapPage(),
       RankingPage(),
@@ -63,6 +87,7 @@ class _MainScreenState extends State<MainScreen> {
             child: MenuWidget(
               selectedIndex: _selectedIndex,
               onItemSelected: _onItemTapped,
+              darkMode: darkMode,
             ),
           ),
         ],

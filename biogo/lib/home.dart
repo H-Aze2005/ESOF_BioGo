@@ -7,8 +7,9 @@ import 'widgets/plantPage.dart';
 
 class Home extends StatefulWidget {
   final bool isVisible;
+  final bool darkMode;
 
-  const Home({super.key, required this.isVisible});
+  const Home({super.key, required this.isVisible, required this.darkMode});
 
   @override
   State<Home> createState() => _HomeState();
@@ -105,15 +106,15 @@ class _HomeState extends State<Home> {
       return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant);
     }
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_username),
-      ),
+      // appBar: AppBar(
+      //   title: Text(_username),
+      // ),
       body: Stack(
         children: [
           Container(
             width: double.infinity,
-            decoration: const BoxDecoration(
-              color: Colors.white,
+            decoration: BoxDecoration(
+              color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
             ),
           ),
           Positioned(
@@ -127,6 +128,7 @@ class _HomeState extends State<Home> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                SizedBox(height: 80), // TODO: future hamburger menu
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
                   child: Row(
@@ -239,7 +241,7 @@ class _HomeState extends State<Home> {
                             onTap: () => {_setSelectPlant(plant)},
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
                             borderRadius: BorderRadius.circular(16),
                             boxShadow: [
                               BoxShadow(
@@ -287,6 +289,7 @@ class _HomeState extends State<Home> {
                                       style: GoogleFonts.montserrat(
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
+                                        color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
                                       ),
                                       maxLines: 1, // Limits the text to one line
                                       overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
@@ -296,7 +299,7 @@ class _HomeState extends State<Home> {
                                       style: GoogleFonts.montserrat(
                                         fontStyle: FontStyle.italic,
                                         fontSize: 11,
-                                        color: Colors.grey[700],
+                                        color: widget.darkMode ? Colors.grey[400] : Colors.grey[700],
                                       ),
                                       maxLines: 1, // Limits the text to one line
                                       overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows

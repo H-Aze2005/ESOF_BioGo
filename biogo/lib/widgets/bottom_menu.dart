@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 class MenuWidget extends StatelessWidget {
   final int selectedIndex;
   final Function(int) onItemSelected;
+  final bool darkMode;
 
   const MenuWidget({
-    Key? key,
+    super.key,
     required this.selectedIndex,
     required this.onItemSelected,
-  }) : super(key: key);
+    required this.darkMode,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -36,11 +38,15 @@ class MenuWidget extends StatelessWidget {
             width: MediaQuery.of(context).size.width / icons.length - 20,
             height: 60,
             decoration: BoxDecoration(
-              color: Colors.white,
+              // color: Colors.white,
+              // color: const Color.fromARGB(255, 48, 123, 221),
+              color: darkMode ? const Color.fromARGB(255, 48, 123, 221) : Colors.white,
               borderRadius: BorderRadius.circular(10),
               boxShadow: [
                 BoxShadow(
-                  color: const Color.fromARGB(64, 48, 123, 221), // Blue shadow with opacity
+                  // color: const Color.fromARGB(64, 48, 123, 221), // Blue shadow with opacity
+                  // color: const Color.fromARGB(64, 255, 255, 255), // Blue shadow with opacity
+                  color: darkMode ? const Color.fromARGB(64, 255, 255, 255) : const Color.fromARGB(64, 48, 123, 221), // Blue shadow with opacity
                   blurRadius: 5,
                   spreadRadius: 0,
                   offset: Offset(0, 0),
@@ -75,7 +81,9 @@ class MenuWidget extends StatelessWidget {
                           0, isSelected ? 0 : 10, 0), // Move up on selection
                         child: Icon(
                           icons[index],
-                          color: const Color.fromARGB(255, 32, 30, 80),
+                          // color: const Color.fromARGB(255, 32, 30, 80),
+                          // color: Colors.white,
+                          color: darkMode ? Colors.white : const Color.fromARGB(255, 32, 30, 80),
                           size: 28,
                         ),
                       ),
@@ -87,7 +95,9 @@ class MenuWidget extends StatelessWidget {
                         child: Text(
                           labels[index],
                           style: TextStyle(
-                            color: const Color.fromARGB(255, 32, 30, 80),
+                            // color: const Color.fromARGB(255, 32, 30, 80),
+                            // color: Colors.white,
+                            color: darkMode ? Colors.white : const Color.fromARGB(255, 32, 30, 80),
                             fontWeight: FontWeight.bold,
                             fontSize: 12,
                           ),
