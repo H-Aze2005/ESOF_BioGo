@@ -1,3 +1,4 @@
+import 'package:biogo/services/user_service.dart';
 import 'package:biogo/widgets/photoGallery.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
@@ -13,7 +14,25 @@ class PlantPage extends StatefulWidget {
 }
 
 class _PlantPageState extends State<PlantPage> {
-  // bool showPhoto = true;
+  Map<String, dynamic> plant = {
+    'scientificName': 'Loading',
+    'commonName': 'Loading',
+    'images': [],
+    'description': 'Loading',
+  };
+
+  void _loadPlant() async {
+    Map<String, dynamic>? _plant = await UserService.fetchUserFindings(widget.plant['scientificName']);
+    setState(() {
+      plant = _plant;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlant();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,9 +55,9 @@ class _PlantPageState extends State<PlantPage> {
               mainAxisSize: MainAxisSize.max,
               children: [
                 PhotoGalleryView(
-                  photoUrls: widget.plant['images'],
+                  photoUrls: plant['images'],
                 ),
-                Expanded(child: PlantDetailSection(plant: widget.plant)),
+                Expanded(child: PlantDetailSection(plant: plant)),
               ],
             ),
           ),
@@ -81,11 +100,6 @@ Future<String?> getCityFromLatLng(double latitude, double longitude) async {
     List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
     if (placemarks.isNotEmpty) {
       final placemark = placemarks.first;
-      print("LOCATION:");
-      print(placemark.locality ??
-          placemark.subAdministrativeArea ??
-          placemark.administrativeArea ??
-          placemark.country);
       return placemark.locality ??
           placemark.subAdministrativeArea ??
           placemark.administrativeArea ??
@@ -112,14 +126,28 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
   int selectedTabIndex = 0;
 
   void _loadCityName() async {
-    String? _city = await getCityFromLatLng(
-      widget.plant['location'].latitude,
-      widget.plant['location'].longitude,
-    );
+    if (widget.plant['locations'] == null || widget.plant['locations'] is! List) {
+      print("No valid locations found.");
+      return;
+    }
+
+    final Set<String> uniqueCityNames = {};
+
+    for (var point in widget.plant['locations']) {
+      final cityName = await getCityFromLatLng(
+        point.latitude,
+        point.longitude,
+      );
+      if (cityName != null && cityName != '') uniqueCityNames.add(cityName);
+    }
+
+    final cityNames = uniqueCityNames.join(', ');
+
     setState(() {
-      city = _city;
+      city = cityNames;
     });
   }
+
 
   @override
   void initState() {
@@ -128,8 +156,18 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
   }
 
   @override
+  void didUpdateWidget(covariant PlantDetailSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.plant != oldWidget.plant) {
+      _loadCityName(); // Reload city when plant updates
+    }
+  }
+
+
+  @override
   Widget build(BuildContext context) {
     final plant = widget.plant;
+    final findingsAmount = plant['locations']?.length ?? 0;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 30.0),
@@ -152,14 +190,18 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildField('Nome Científico', plant['scientificName']),
-              // TODO: this is hardcoded for now
-              _buildFieldWithIcon(
-                'Encontrada 1 vez',
-                Icons.location_on,
-                // '${((widget.plant['location'].latitude * 1000).round()/1000).toString()}, ${((widget.plant['location'].longitude * 1000).round()/1000).toString()}',
-                // getCityFromLatLng(widget.plant['location'].latitude, widget.plant['location'].longitude).toString()
-                city ?? 'Loading...'
-              )
+              const SizedBox(width: 30), // this serves as a minimum distance between the two
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _buildFieldWithIcon(
+                    'Encontrada 1 vez',
+                    Icons.location_on,
+                    city ?? 'Loading...',
+                  ),
+                ),
+              ),
+
             ],
           ),
           const SizedBox(height: 24),
@@ -246,15 +288,22 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
   Widget _buildFieldWithIcon(String label, IconData icon, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(label, style: const TextStyle(color: Colors.grey)),
         const SizedBox(height: 4),
-        Row(
-          children: [
-            Icon(icon, size: 16, color: Colors.indigo),
-            const SizedBox(width: 4),
-            Text(value, style: const TextStyle(fontWeight: FontWeight.bold)),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: Colors.indigo),
+              const SizedBox(width: 4),
+              Text(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ],
+          ),
         ),
       ],
     );
