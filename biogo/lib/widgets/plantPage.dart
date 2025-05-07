@@ -1,3 +1,5 @@
+import 'package:biogo/services/user_service.dart';
+import 'package:biogo/widgets/photoGallery.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -12,6 +14,25 @@ class PlantPage extends StatefulWidget {
 }
 
 class _PlantPageState extends State<PlantPage> {
+  Map<String, dynamic> plant = {
+    'scientificName': 'Loading',
+    'commonName': 'Loading',
+    'images': [],
+    'description': 'Loading',
+  };
+
+  void _loadPlant() async {
+    Map<String, dynamic>? _plant = await UserService.fetchUserFindings(widget.plant['scientificName']);
+    setState(() {
+      plant = _plant;
+    });
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPlant();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -33,27 +54,10 @@ class _PlantPageState extends State<PlantPage> {
             child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
-                ClipRRect(
-                  child: AspectRatio(
-                    aspectRatio: 1.2,
-                    child: widget.plant['images'] != null
-                        ? Image.network(
-                      widget.plant['images'][0],
-                      fit: BoxFit.cover,
-                    )
-                        : Container(
-                      color: Colors.green.shade200,
-                      child: Center(
-                        child: Icon(
-                          Icons.image,
-                          size: 48,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
+                PhotoGalleryView(
+                  photoUrls: plant['images'],
                 ),
-                Expanded(child: PlantDetailSection(plant: widget.plant, darkMode: widget.darkMode)),
+                Expanded(child: PlantDetailSection(plant: plant, darkMode: widget.darkMode)),
               ],
             ),
           ),
@@ -90,11 +94,6 @@ Future<String?> getCityFromLatLng(double latitude, double longitude) async {
     List<Placemark> placemarks = await placemarkFromCoordinates(latitude, longitude);
     if (placemarks.isNotEmpty) {
       final placemark = placemarks.first;
-      print("LOCATION:");
-      print(placemark.locality ??
-          placemark.subAdministrativeArea ??
-          placemark.administrativeArea ??
-          placemark.country);
       return placemark.locality ??
           placemark.subAdministrativeArea ??
           placemark.administrativeArea ??
@@ -119,16 +118,28 @@ class PlantDetailSection extends StatefulWidget {
 
 class _PlantDetailSectionState extends State<PlantDetailSection> {
   String? city;
-  final List<String> tabs = ['Biólogo', 'Calendário Sazonal', 'Poema'];
   int selectedTabIndex = 0;
 
   void _loadCityName() async {
-    String? _city = await getCityFromLatLng(
-      widget.plant['location'].latitude,
-      widget.plant['location'].longitude,
-    );
+    if (widget.plant['locations'] == null || widget.plant['locations'] is! List) {
+      print("No valid locations found.");
+      return;
+    }
+
+    final Set<String> uniqueCityNames = {};
+
+    for (var point in widget.plant['locations']) {
+      final cityName = await getCityFromLatLng(
+        point.latitude,
+        point.longitude,
+      );
+      if (cityName != null && cityName != '') uniqueCityNames.add(cityName);
+    }
+
+    final cityNames = uniqueCityNames.join(', ');
+
     setState(() {
-      city = _city;
+      city = cityNames;
     });
   }
 
@@ -139,8 +150,18 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
   }
 
   @override
+  void didUpdateWidget(covariant PlantDetailSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.plant != oldWidget.plant) {
+      _loadCityName(); // Reload city when plant updates
+    }
+  }
+
+
+  @override
   Widget build(BuildContext context) {
     final plant = widget.plant;
+    final findingsAmount = plant['locations']?.length ?? 0;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 30.0),
@@ -153,7 +174,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
         children: [
           // Title
           Text(
-            plant['commonName'],
+            plant['commonName'].toString().replaceAll(RegExp('\\\n'), ''),
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)),
           ),
           const SizedBox(height: 16),
@@ -163,12 +184,18 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildField('Nome Científico', plant['scientificName']),
-              // TODO: this is hardcoded for now
-              _buildFieldWithIcon(
-                'Encontrada 1 vez',
-                Icons.location_on,
-                city ?? 'Loading...'
-              )
+              const SizedBox(width: 30), // this serves as a minimum distance between the two
+              Flexible(
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: _buildFieldWithIcon(
+                    'Encontrada 1 vez',
+                    Icons.location_on,
+                    city ?? 'Loading...',
+                  ),
+                ),
+              ),
+
             ],
           ),
           const SizedBox(height: 24),
@@ -201,15 +228,22 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
   Widget _buildFieldWithIcon(String label, IconData icon, String value) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Text(label, style: const TextStyle(color: Colors.grey)),
         const SizedBox(height: 4),
-        Row(
-          children: [
-            Icon(icon, size: 16, color: Colors.indigo),
-            const SizedBox(width: 4),
-            Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0))),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              Icon(icon, size: 16, color: widget.darkMode ? Colors.white70 : Colors.indigo),
+              const SizedBox(width: 4),
+              Text(
+                value,
+                style: TextStyle(fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)),
+              ),
+            ],
+          ),
         ),
       ],
     );

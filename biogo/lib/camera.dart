@@ -55,6 +55,7 @@ class _CameraPageState extends State<CameraPage> {
     selectedCameraIndex = (selectedCameraIndex + 1) % _cameras.length;
     _controller = CameraController(_cameras[selectedCameraIndex], ResolutionPreset.medium, enableAudio: false);
     await _controller?.initialize();
+    await _controller?.setFlashMode(isFlashOn ? FlashMode.torch : FlashMode.off);
     setState(() {});
   }
 
@@ -104,6 +105,8 @@ class _CameraPageState extends State<CameraPage> {
       // Call addSpeciesToCollection and get the points earned
       final plantSpeciesId = species['scientificNameWithoutAuthor'];
       int pointsEarned = await _userService.calculatePointsForSpecies(plantSpeciesId);
+
+      final scaffoldContext = context;
 
       // Show result in a dialog
       showDialog(
@@ -239,12 +242,70 @@ class _CameraPageState extends State<CameraPage> {
                       photoFiles , species['scientificNameWithoutAuthor'],
                     );
 
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    ScaffoldMessenger.of(scaffoldContext).showSnackBar(
                       SnackBar(content: Text("Species added to your collection!")),
                     );
                   } catch (e) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text("Failed to add species: $e")),
+                    showDialog(
+                      context: scaffoldContext,
+                      builder: (_) => AlertDialog(
+                        title: Text(
+                          "Failed to add species",
+                          style: GoogleFonts.montserrat(
+                            color: Color(0xFF201E50),
+                            fontWeight: FontWeight.w700,
+                            fontSize: 20,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        backgroundColor: Colors.white,
+                        content: Text(
+                          e.toString(),
+                          style: GoogleFonts.montserrat(
+                            color: Color(0xFF201E50),
+                            fontWeight: FontWeight.w500,
+                            fontSize: 16,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        actions: [Center(
+                          child: Container(
+                            width: 200,
+                            height: 40,
+                            padding: EdgeInsets.all(4),
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                              ),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(19),
+                              ),
+                              child: TextButton(
+                                style: TextButton.styleFrom(
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                                  padding: EdgeInsets.zero,
+                                ),
+                                onPressed: () {
+                                  Navigator.of(scaffoldContext).pop();
+                                },
+                                child: Text(
+                                  'OK',
+                                  style: GoogleFonts.montserrat(
+                                    color: Color(0xFF201E50),
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        ],
+                      ),
                     );
                   }
 

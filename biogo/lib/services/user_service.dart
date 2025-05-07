@@ -96,6 +96,47 @@ class UserService {
     return speciesList;
   }
 
+  static Future<Map<String, dynamic>> fetchUserFindings(String scientificName) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return {};
+
+    final speciesQuery = await FirebaseFirestore.instance
+        .collection('plantSpecies')
+        .where('scientificName', isEqualTo: scientificName)
+        .limit(1)
+        .get();
+
+    if (speciesQuery.docs.isEmpty) {
+      return {};
+    }
+
+    final speciesDoc = speciesQuery.docs.first;
+    final speciesId = speciesDoc.id;
+    final speciesData = speciesDoc.data();
+
+    final findingsQuery = await FirebaseFirestore.instance
+        .collection('plantFindings')
+        .where('userId', isEqualTo: user.uid)
+        .where('plantSpeciesId', isEqualTo: speciesId)
+        .get();
+
+    final locations = findingsQuery.docs
+        .map((doc) => doc.data()['location'])
+        .where((loc) => loc != null)
+        .toList();
+
+    final images = findingsQuery.docs
+        .map((doc) => doc.data()['images'] ?? [])
+        .expand((imageList) => imageList)
+        .toList();
+
+    return {
+      ...speciesData,
+      'locations': locations,
+      'images': images,
+    };
+  }
+
   Future<void> addSpeciesToCollection(List<File> images, String plantName) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception("No user logged in.");
