@@ -3,10 +3,9 @@ import 'package:geocoding/geocoding.dart';
 
 class PlantPage extends StatefulWidget {
   final Map<String, dynamic> plant;
-  final void Function(Map<String, dynamic>) setSelectPlant;
   final bool darkMode;
 
-  const PlantPage({super.key, required this.plant, required this.setSelectPlant, required this.darkMode});
+  const PlantPage({super.key, required this.plant, required this.darkMode});
 
   @override
   _PlantPageState createState() => _PlantPageState();
@@ -30,7 +29,7 @@ class _PlantPageState extends State<PlantPage> {
             child: Image.asset('public/blob.png'),
           ),
           Padding(
-            padding: EdgeInsets.only(bottom: 85),
+            padding: EdgeInsets.only(bottom: 20),
             child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
@@ -61,7 +60,7 @@ class _PlantPageState extends State<PlantPage> {
           // Back Button
           Positioned(
             top: 20,
-            left: 45,
+            left: 15,
             child: Container(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -76,7 +75,7 @@ class _PlantPageState extends State<PlantPage> {
               ),
               child: IconButton(
                 icon: Icon(Icons.arrow_back, color: Colors.black, size: 28),
-                onPressed: () {widget.setSelectPlant({});},
+                onPressed: () {Navigator.of(context).pop();},
               ),
             ),
           ),

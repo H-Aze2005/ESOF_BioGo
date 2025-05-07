@@ -16,7 +16,6 @@ class Home extends StatefulWidget {
 }
 
 class _HomeState extends State<Home> {
-  Map<String, dynamic> selectPlant = {};
   List<Map<String, dynamic>> _userSpecies = [];
   String _searchQuery = '';
   String _sortOption = 'Latest';
@@ -79,17 +78,8 @@ class _HomeState extends State<Home> {
     });
   }
 
-  Future<void> _setSelectPlant(Map<String, dynamic> plant) async {
-    setState(() {
-      selectPlant = plant;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    if (selectPlant['commonName'] != null) { // if display plant page
-      return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant, darkMode: widget.darkMode,);
-    }
     return Scaffold(
       body: Stack(
         children: [
@@ -221,7 +211,14 @@ class _HomeState extends State<Home> {
 
                         // Plant card
                         return GestureDetector(
-                            onTap: () => {_setSelectPlant(plant)},
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PlantPage(plant: plant, darkMode: widget.darkMode),
+                                ),
+                              );
+                            },
                         child: Container(
                           decoration: BoxDecoration(
                             color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
