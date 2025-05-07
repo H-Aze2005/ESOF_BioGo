@@ -1,3 +1,4 @@
+import 'package:biogo/widgets/photoGallery.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -34,26 +35,8 @@ class _PlantPageState extends State<PlantPage> {
             child: Column(
               mainAxisSize: MainAxisSize.max,
               children: [
-                // if (showPhoto)
-                ClipRRect(
-                  child: AspectRatio(
-                    aspectRatio: 1.2,
-                    child: widget.plant['images'] != null
-                        ? Image.network(
-                      widget.plant['images'][0],
-                      fit: BoxFit.cover,
-                    )
-                        : Container(
-                      color: Colors.green.shade200,
-                      child: Center(
-                        child: Icon(
-                          Icons.image,
-                          size: 48,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
+                PhotoGalleryView(
+                  photoUrls: widget.plant['images'],
                 ),
                 Expanded(child: PlantDetailSection(plant: widget.plant)),
               ],
@@ -126,7 +109,6 @@ class PlantDetailSection extends StatefulWidget {
 
 class _PlantDetailSectionState extends State<PlantDetailSection> {
   String? city;
-  final List<String> tabs = ['Biólogo', 'Calendário Sazonal', 'Poema'];
   int selectedTabIndex = 0;
 
   void _loadCityName() async {
@@ -160,7 +142,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
         children: [
           // Title
           Text(
-            plant['commonName'],
+            plant['commonName'].toString().replaceAll(RegExp('\\\n'), ''),
             style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
