@@ -88,7 +88,7 @@ class _HomeState extends State<Home> {
   @override
   Widget build(BuildContext context) {
     if (selectPlant['commonName'] != null) { // if display plant page
-      return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant);
+      return PlantPage(plant: selectPlant, setSelectPlant: _setSelectPlant, darkMode: widget.darkMode,);
     }
     return Scaffold(
       body: Stack(
@@ -120,7 +120,7 @@ class _HomeState extends State<Home> {
                         child: Container(
                           height: 46,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
@@ -135,7 +135,8 @@ class _HomeState extends State<Home> {
                             style: GoogleFonts.montserrat(fontSize: 14),
                             decoration: InputDecoration(
                               hintText: 'Search...',
-                              prefixIcon: Icon(Icons.search, size: 22, color: const Color.fromARGB(255, 131, 131, 131)),
+                              hintStyle: widget.darkMode ? TextStyle(color: Colors.grey[500]) : null,
+                              prefixIcon: Icon(Icons.search, size: 22, color: widget.darkMode ? Colors.grey[500] : const Color.fromARGB(255, 131, 131, 131)),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(vertical: 14),
                             ),
@@ -152,7 +153,7 @@ class _HomeState extends State<Home> {
                         height: 46,
                         width: 46,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
@@ -165,10 +166,10 @@ class _HomeState extends State<Home> {
                         ),
                         child: Theme(
                           data: Theme.of(context).copyWith(
-                            cardColor: Colors.white,
+                            cardColor: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
                           ),
                           child: PopupMenuButton<String>(
-                            color: Colors.white,
+                            color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
                             tooltip: 'Sort',
                             icon: Icon(Icons.tune, size: 22, color: const Color.fromARGB(255, 131, 131, 131)),
                             onSelected: (value) {
@@ -192,7 +193,7 @@ class _HomeState extends State<Home> {
                                   constraints: BoxConstraints(minWidth: 50, maxWidth: 100),
                                   child: Text(
                                     option,
-                                    style: GoogleFonts.montserrat(fontSize: 14, color: Colors.black),
+                                    style: GoogleFonts.montserrat(fontSize: 14, color: widget.darkMode ? Colors.white : Colors.black),
                                   ),
                                 ),
                               );

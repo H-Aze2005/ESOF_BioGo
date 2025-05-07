@@ -67,6 +67,7 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {
       darkMode = newMode;
     });
+    UserService.updateDarkMode(newMode);
   }
 
   Future<void> _fetchDarkMode() async {
@@ -118,14 +119,14 @@ class _MainScreenState extends State<MainScreen> {
                     onPressed: () {
                       _scaffoldKey.currentState?.openDrawer();
                     },
-                    color: (darkMode && _selectedIndex != 2) ? Colors.white : Color(0xFF1A1A4B),
+                    color: darkMode ? Colors.white : Color(0xFF1A1A4B),
                   ),
                   Text(
                     'BioGO',
                     style: TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
-                      color: (darkMode && _selectedIndex != 2) ? Colors.white : Color(0xFF1A1A4B),
+                      color: darkMode ? Colors.white : Color(0xFF1A1A4B),
                     ),
                   ),
 

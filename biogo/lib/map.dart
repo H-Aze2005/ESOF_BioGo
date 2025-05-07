@@ -234,9 +234,9 @@ class _MapPageState extends State<MapPage> {
                         _createMarkers();
                       },
                       decoration: InputDecoration(
-                        hintText: 'Procure...',
+                        hintText: 'Search...',
                         filled: true,
-                        fillColor: widget.darkMode ? Color.fromRGBO(32,30,80, isFocused ? 1 : 0.8) : Colors.white,
+                        fillColor: widget.darkMode ? Color.fromRGBO(32,30,80, isFocused ? 1 : 0.8) : Color.fromRGBO(255,255,255, isFocused ? 1 : 0.8),
                         hintStyle: widget.darkMode ? TextStyle(color: Colors.grey[500]) : null,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
@@ -248,6 +248,7 @@ class _MapPageState extends State<MapPage> {
                         ),
                         prefixIcon: widget.darkMode ? Icon(Icons.search, color: Colors.grey[500]) : Icon(Icons.search),
                       ),
+                      style: widget.darkMode ? TextStyle(color: Colors.white) : null,
                     ),
                   ),
                 ],

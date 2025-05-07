@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../services/user_service.dart';
-
 class HamburgerMenu extends StatefulWidget {
   final bool darkMode;
   final Function(bool) setDarkMode;
@@ -19,76 +17,129 @@ class _HamburgerMenuState extends State<HamburgerMenu> {
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      backgroundColor: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
-      child: ListView(
-        padding: EdgeInsets.zero,
+      backgroundColor: widget.darkMode
+          ? const Color.fromRGBO(32, 30, 80, 1.0)
+          : Colors.white,
+      child: Column(
         children: [
-          SizedBox(height: 20),
-          ListTile(
-            title: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
               children: [
-                Image.asset(
-                  'public/BioGoLogo.png',
-                  height: 50,
-                ),
-                Text(
-                  'BioGO',
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: widget.darkMode ? Colors.white : Color(0xFF1A1A4B),
+                SizedBox(height: 20),
+                ListTile(
+                  title: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Image.asset(
+                        'public/BioGoLogo.png',
+                        height: 50,
+                      ),
+                      Text(
+                        'BioGO',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: widget.darkMode ? Colors.white : Color(0xFF1A1A4B),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: () {
+                          widget.scaffoldKey.currentState?.closeDrawer();
+                        },
+                        icon: Icon(Icons.close, size: 30),
+                      )
+                    ],
                   ),
                 ),
-                IconButton(
-                  onPressed: () {
-                    widget.scaffoldKey.currentState?.closeDrawer();
+                SizedBox(height: 20),
+                ListTile(
+                  title: Row(children: [
+                    SizedBox(width: 15),
+                    CircleAvatar(
+                      backgroundColor: Color(0xffaceca1),
+                      child: Text(widget.username[0]),
+                    ),
+                    SizedBox(width: 15),
+                    Text(
+                      widget.username,
+                      style: TextStyle(
+                        color: widget.darkMode ? Colors.white : Color(0xFF1A1A4B),
+                      ),
+                    ),
+                  ]),
+                  onTap: () {
+                    print("open profile page");
                   },
-                  icon: Icon(Icons.close, size: 30)
-                )
-              ],
-            ),
-          ),
-          SizedBox(height: 20),
-          ListTile(
-            title: Row(
-              children: [
-                SizedBox(width: 15),
-                CircleAvatar(
-                  backgroundColor: Color(0xffaceca1),
-                  child: Text(widget.username[0]),
                 ),
-                SizedBox(width: 15),
-                Text(
-                  widget.username,
-                  style: TextStyle(
-                    color: widget.darkMode ? Colors.white : Color(0xFF1A1A4B),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 30),
+                  child: Divider(),
+                ),
+                ListTile(
+                  title: Row(
+                    children: [
+                      SizedBox(width: 15),
+                      Icon(Icons.light_mode,
+                          color: widget.darkMode
+                              ? Colors.white
+                              : Color(0xFF1A1A4B)),
+                      Switch(
+                        value: widget.darkMode,
+                        onChanged: widget.setDarkMode,
+                      ),
+                      Icon(Icons.dark_mode,
+                          color: widget.darkMode
+                              ? Colors.white
+                              : Color(0xFF1A1A4B)),
+                    ],
                   ),
                 ),
-              ]
-            ),
-            onTap: () {
-              print("open profile page");
-            },
-          ),
-          Padding(padding: EdgeInsets.symmetric(horizontal: 30), child: Divider()),
-          ListTile(
-            title: Row(
-              children: [
-                SizedBox(width: 15),
-                Icon(Icons.dark_mode),
-                Switch(
-                  value: widget.darkMode,
-                  onChanged: widget.setDarkMode,
-                ),
-                Icon(Icons.light_mode),
               ],
             ),
-            onTap: () {
-              Navigator.pushNamed(context, '/settings');
-            },
           ),
-
+          Padding(
+            padding: const EdgeInsets.only(bottom: 32.0),
+            child: ListTile(
+              title: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Icon(Icons.logout, color: widget.darkMode ? Colors.white70 : Colors.black54),
+                  SizedBox(width: 10),
+                  Text(
+                    'Logout',
+                    style: TextStyle(
+                      color: widget.darkMode ? Colors.white70 : Colors.black54,
+                      fontSize: 28,
+                    ),
+                  ),
+                ],
+              ),
+              onTap: () {
+                Navigator.of(context).pop();
+                Navigator.of(context).pop();
+              },
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(Icons.copyright, color: widget.darkMode ? Colors.white70 : Colors.black54, size: 16),
+                SizedBox(width: 5),
+                Text(
+                  '2025',
+                  style: TextStyle(
+                    color: widget.darkMode ? Colors.white70 : Colors.black54,
+                    fontSize: 16,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
