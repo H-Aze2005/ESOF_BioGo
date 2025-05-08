@@ -189,7 +189,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: _buildFieldWithIcon(
-                    'Encontrada 1 vez',
+                    'Encontrada $findingsAmount vez${findingsAmount == 1 ? '' : 'es'}',
                     Icons.location_on,
                     city ?? 'Loading...',
                   ),
