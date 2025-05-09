@@ -8,6 +8,11 @@ import 'package:geolocator/geolocator.dart';
 import 'package:biogo/services/gemini_service.dart';
 
 class UserService {
+  static Future<bool> isLoggedIn() async {
+    var user = FirebaseAuth.instance.currentUser;
+    return user != null;
+  }
+
   static Future<String> fetchUsername() async {
     final user = FirebaseAuth.instance.currentUser;
 

@@ -1,3 +1,4 @@
+import 'package:biogo/profile.dart';
 import 'package:flutter/material.dart';
 
 class HamburgerMenu extends StatefulWidget {
@@ -69,7 +70,10 @@ class _HamburgerMenuState extends State<HamburgerMenu> {
                     ),
                   ]),
                   onTap: () {
-                    print("open profile page");
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(builder: (_) => ProfilePage()),
+                    );
                   },
                 ),
                 Padding(

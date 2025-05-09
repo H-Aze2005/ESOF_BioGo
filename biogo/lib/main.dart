@@ -25,7 +25,18 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginPage(), // Start with login
+      home: FutureBuilder<bool>(
+        future: UserService.isLoggedIn(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return CircularProgressIndicator();
+          } else if (snapshot.hasData && snapshot.data == true) {
+            return MainScreen(); // User is logged in
+          } else {
+            return LoginPage(); // User is not logged in
+          }
+        },
+      ),
     );
   }
 }
