@@ -72,7 +72,7 @@ class _HamburgerMenuState extends State<HamburgerMenu> {
                   onTap: () {
                     Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (_) => ProfilePage()),
+                      MaterialPageRoute(builder: (context) => ProfilePage(darkMode: widget.darkMode)),
                     );
                   },
                 ),

@@ -42,13 +42,12 @@ class _CustomInputState extends State<CustomInput> {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(10.0),
         boxShadow: [
           BoxShadow(
-            color: const Color.fromRGBO(48, 123, 221, 0.2),
-            blurRadius: 6,
-            offset: Offset(0, 3),
+            color: const Color.fromARGB(80, 48, 123, 221),
+            blurRadius: 10,
+            offset: Offset(0, 0),
           ),
         ],
       ),
@@ -58,6 +57,11 @@ class _CustomInputState extends State<CustomInput> {
         keyboardType: widget.keyboardType,
         onChanged: widget.onChanged,
         readOnly: widget.readOnly,
+        style: GoogleFonts.montserrat(
+          fontSize: 16,
+          color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+          fontWeight: FontWeight.w500
+        ),
         decoration: InputDecoration(
           labelText: widget.label,
           hintText: widget.hintText,

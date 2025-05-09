@@ -7,6 +7,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class ProfilePage extends StatefulWidget {
+  final bool darkMode;
+
+  const ProfilePage({ super.key, required this.darkMode });
+
   @override
   _ProfilePageState createState() => _ProfilePageState();
 }
@@ -107,7 +111,9 @@ class _ProfilePageState extends State<ProfilePage> {
               children: [
                 Container(
                   width: double.infinity,
-                  decoration: const BoxDecoration(color: Colors.white),
+                  decoration: BoxDecoration(
+                    color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
+                  ),
                 ),
                 Positioned(
                   bottom: 0,
@@ -118,30 +124,20 @@ class _ProfilePageState extends State<ProfilePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: ListView(
                     children: [
-                      const SizedBox(height: 64),
+                      const SizedBox(height: 96),
                       Center(
                         child: Image.asset(
                           'public/BioGoLogo.png',
-                          width: 150,
-                          height: 150,
+                          width: 180,
+                          height: 180,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Center(
-                        child: Text(
-                          'Edit Profile',
-                          style: GoogleFonts.montserrat(
-                            fontSize: 28,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 32),
+                      const SizedBox(height: 48),
                       CustomInput(
                         controller: _usernameController,
                         label: "Username",
-                        inputColor: inputColor
+                        inputColor: inputColor,
+                        darkMode: widget.darkMode,
                       ),
                       const SizedBox(height: 16),
                       CustomInput(
@@ -149,6 +145,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         label: "Email",
                         inputColor: Colors.transparent,
                         readOnly: true,
+                        darkMode: widget.darkMode,
                       ),
                       const SizedBox(height: 16),
                       CustomInput(
@@ -156,6 +153,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         label: "New Password",
                         inputColor: inputColor,
                         obscureText: true,
+                        darkMode: widget.darkMode,
                       ),
                       const SizedBox(height: 16),
                       CustomInput(
@@ -163,8 +161,9 @@ class _ProfilePageState extends State<ProfilePage> {
                         label: "Confirm New Password",
                         inputColor: inputColor,
                         obscureText: true,
+                        darkMode: widget.darkMode,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 32),
                       Hero(
                         tag: Tags.saveChangesButton,
                         child: Container(
@@ -208,17 +207,21 @@ class _ProfilePageState extends State<ProfilePage> {
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white,
+                      color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 4,
+                          color: const Color.fromARGB(80, 48, 123, 221),
+                          blurRadius: 10,
                           offset: Offset(2, 2),
                         ),
                       ],
                     ),
                     child: IconButton(
-                      icon: Icon(Icons.arrow_back, color: Colors.black, size: 28),
+                      icon: Icon(
+                        Icons.arrow_back,
+                        color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                        size: 28
+                      ),
                       onPressed: () {
                         Navigator.pushAndRemoveUntil(
                           context,
