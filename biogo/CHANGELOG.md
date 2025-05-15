@@ -5,6 +5,7 @@
 - Added Dark Mode
 - Added Hamburger menu
 - Password reset functionality
+- Pagination to ranking and always showing current user in a banner at the bottom of the screen
 
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
