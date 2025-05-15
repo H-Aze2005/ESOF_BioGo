@@ -4,6 +4,7 @@
 ### Added
 - Added Dark Mode
 - Added Hamburger menu
+- Password reset functionality
 
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
