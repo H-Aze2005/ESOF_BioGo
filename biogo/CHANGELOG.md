@@ -11,6 +11,7 @@
 - Response handling when adding species to collection
 - Flash was not correctly initialized when flipping camera
 - Fixed some issues with displaying multiple images and multiple finding locations
+- Fixed points displayed for new species was 13, changed it to the correct value, '10'
 
 ## [1.0.2] - 2025-05-2
 ### Added
