@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
@@ -24,6 +25,30 @@ class PlantFinding {
   }
 }
 
+class Cluster {
+  static int amountForColor = 200;
+
+  LatLng location = LatLng(0, 0);
+  int quantity = 0;
+  Cluster(LatLng latlng, int quantity) {
+    this.location = latlng;
+    this.quantity = quantity;
+  }
+
+  Color getColor() {
+    return Color.fromARGB(
+      255,
+      150 + (min(1, quantity / amountForColor) * 55).round(),
+      205 - (min(1, quantity / amountForColor) * 175).round(),
+      150 - (min(1, quantity / amountForColor) * 120).round(),
+    );
+  }
+
+  int getSize() {
+    return min(40 + ((quantity / amountForColor) * 40).round(), 80);
+  }
+}
+
 class MapPage extends StatefulWidget {
   final bool darkMode;
 
@@ -36,22 +61,26 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   final TextEditingController _usernameController = TextEditingController();
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
+  List<Cluster> _clusters = [];
   final List<Marker> _markers = [];
+  final MapController _mapController = MapController();
   Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
   Marker _positionMarker = Marker(point: LatLng(0, 0), child: Text(''));
   double _currentZoom = 0.0;
-  final double _thresholdZoom = 14.0;
+  final double _thresholdZoomForThumbnail = 14.0;
+  final double _thresholdZoomForPins = 10.5;
   double _lastZoom = 0.0;
   LatLng? _currentPosition = null;
   final FocusNode _focusNode = FocusNode();
+  bool _canFetch = true;
 
   final Location _locationController = new Location();
   @override
   void initState() {
     super.initState();
     _getLocationUpdates().then((_) => _buildPositionMarker());
-    _fetchPins('');
-    _fetchPins('').then((_) => _createMarkers());
+    _fetch('');
+    _fetch('').then((_) => _createPins());
     _focusNode.addListener(() {
       setState(() {}); // Rebuild to reflect focus changes
     });
@@ -62,6 +91,57 @@ class _MapPageState extends State<MapPage> {
     _focusNode.dispose();
     _usernameController.dispose();
     super.dispose();
+  }
+
+  void _createClusters() {
+    _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
+    setState(() {
+      _markers.clear();
+      _markers.add(_positionMarker);
+      for (var cluster in _clusters) {
+        _markers.add(buildClusterMarker(cluster));
+      }
+    });
+  }
+
+  Future<void> _fetch(String username) async {
+    var uid;
+    final bounds = _mapController.camera.visibleBounds;
+    _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      return;
+    }
+    if (username.isEmpty) {
+      uid = user.uid;
+    } else {
+      final usernameQuery =
+          await FirebaseFirestore.instance
+              .collection('users')
+              .where('username', isEqualTo: username)
+              .get();
+      if (usernameQuery.docs.isNotEmpty) {
+        uid = usernameQuery.docs.first['uid'];
+      }
+    }
+    print('Zoom: $_currentZoom');
+    if (_currentZoom < _thresholdZoomForPins) {
+      await _fetchClusters(uid, bounds);
+    } else {
+      await _fetchPins(uid, bounds);
+    }
+  }
+
+  void _createPins() {
+    if (_currentZoom < _thresholdZoomForPins) {
+      print("CREATING CLUSTERS");
+      _createClusters();
+    } else {
+      print("CREATING MARKERS");
+      print(_plantFindings.length);
+      _createMarkers();
+    }
+    print(_markers.length);
   }
 
   void _createMarkers() {
@@ -80,7 +160,7 @@ class _MapPageState extends State<MapPage> {
               pFindingInfo,
               entry.key,
               _currentZoom,
-              _thresholdZoom,
+              _thresholdZoomForThumbnail,
             ),
           );
         }
@@ -91,33 +171,53 @@ class _MapPageState extends State<MapPage> {
     });
   }
 
-  Future<void> _fetchPins(String username) async {
-    var uid;
-    _plantFindings.clear();
-    _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      return;
-    }
-    if (username.isEmpty) {
-      uid = user.uid;
-    } else {
-      final usernameQuery =
+  Future<void> _fetchClusters(String uid, LatLngBounds bounds) async {
+    try {
+      final querySnapshot =
           await FirebaseFirestore.instance
-              .collection('users')
-              .where('username', isEqualTo: username)
+              .collection('plantFindingClusters')
+              .where('userId', isEqualTo: uid)
+              .where('lat', isGreaterThan: bounds.south)
+              .where('lat', isLessThan: bounds.north)
+              .where('lng', isGreaterThan: bounds.west)
+              .where('lng', isLessThan: bounds.east)
               .get();
-      if (usernameQuery.docs.isNotEmpty) {
-        uid = usernameQuery.docs.first['uid'];
+      if (querySnapshot.docs.isNotEmpty) {
+        List<Cluster> clusters = [];
+        for (var cluster in querySnapshot.docs) {
+          final clusterData = cluster.data();
+          try {
+            print(clusterData['lat'].runtimeType);
+            final LatLng location = LatLng(
+              clusterData['lat'].toDouble(),
+              clusterData['lng'].toDouble(),
+            );
+            final amount = clusterData['amount'];
+            print(location);
+            print(amount);
+            clusters.add(Cluster(location, amount));
+          } catch (e) {
+            print('ERROR READING INFORMATION');
+          }
+        }
+        setState(() {
+          _clusters = clusters;
+        });
       }
-    }
+    } catch (e) {}
+  }
+
+  Future<void> _fetchPins(String uid, LatLngBounds bounds) async {
     try {
       final querySnapshot =
           await FirebaseFirestore.instance
               .collection('plantFindings')
               .where('userId', isEqualTo: uid)
+              .where('lat', isGreaterThan: bounds.south)
+              .where('lat', isLessThan: bounds.north)
+              .where('lng', isGreaterThan: bounds.west)
+              .where('lng', isLessThan: bounds.east)
               .get();
-
       if (querySnapshot.docs.isNotEmpty) {
         Map<PlantSpecie, List<PlantFinding>> plantFindings = {};
         for (var finding in querySnapshot.docs) {
@@ -161,6 +261,10 @@ class _MapPageState extends State<MapPage> {
         setState(() {
           _plantFindings = plantFindings;
         });
+        final lenght = _plantFindings.length;
+        print('FOUND $lenght');
+      } else {
+        print('EMPTY');
       }
     } catch (e) {
       //failed initial query for user
@@ -168,16 +272,16 @@ class _MapPageState extends State<MapPage> {
   }
 
   Widget _darkModeTileBuilder(
-      BuildContext context,
-      Widget tileWidget,
-      TileImage tile,
-      ) {
+    BuildContext context,
+    Widget tileWidget,
+    TileImage tile,
+  ) {
     return ColorFiltered(
       colorFilter: const ColorFilter.matrix(<double>[
         -0.2126, -0.7152, -0.0722, 0, 255, // Red channel
         -0.2126, -0.7152, -0.0722, 0, 255, // Green channel
         -0.2126, -0.7152, -0.0722, 0, 255, // Blue channel
-        0,       0,       0,       1, 0,   // Alpha channel
+        0, 0, 0, 1, 0, // Alpha channel
       ]),
       child: tileWidget,
     );
@@ -191,23 +295,38 @@ class _MapPageState extends State<MapPage> {
       body: Stack(
         children: [
           FlutterMap(
+            mapController: _mapController,
             options: MapOptions(
               initialCenter: LatLng(41.1579, -8.6291), // Porto, Portugal
               initialZoom: 12,
               minZoom: 2,
               maxZoom: 16,
               interactionOptions: const InteractionOptions(
-                flags: ~InteractiveFlag.doubleTapZoom,
+                flags: ~InteractiveFlag.doubleTapZoom & ~InteractiveFlag.rotate,
               ),
-              onPositionChanged: (position, _) {
-                setState(() {
-                  _lastZoom = _currentZoom;
-                  _currentZoom = position.zoom;
-                  if (_lastZoom <= _thresholdZoom !=
-                      _currentZoom <= _thresholdZoom) {
-                    _createMarkers();
-                  }
-                });
+              onPositionChanged: (position, _) async {
+                if (_canFetch) {
+                  _canFetch = false;
+                  await _fetch(_usernameController.text.trim());
+                  setState(() {
+                    _lastZoom = _currentZoom;
+                    _currentZoom = position.zoom;
+                    _createPins();
+                    return;
+                  });
+                  Future.delayed(Duration(milliseconds: 500), () {
+                    _canFetch = true;
+                  });
+                } else {
+                  setState(() {
+                    _lastZoom = _currentZoom;
+                    _currentZoom = position.zoom;
+                    if (_lastZoom <= _thresholdZoomForThumbnail !=
+                        _currentZoom <= _thresholdZoomForThumbnail) {
+                      _createPins();
+                    }
+                  });
+                }
               },
             ),
             children: [
@@ -222,7 +341,10 @@ class _MapPageState extends State<MapPage> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 32.0),
+              padding: const EdgeInsets.symmetric(
+                horizontal: 12.0,
+                vertical: 32.0,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -230,14 +352,30 @@ class _MapPageState extends State<MapPage> {
                       focusNode: _focusNode,
                       controller: _usernameController,
                       onSubmitted: (value) async {
-                        await _fetchPins(value.trim());
-                        _createMarkers();
+                        await _fetch(value.trim());
+                        _createPins();
                       },
                       decoration: InputDecoration(
                         hintText: 'Search...',
                         filled: true,
-                        fillColor: widget.darkMode ? Color.fromRGBO(32,30,80, isFocused ? 1 : 0.8) : Color.fromRGBO(255,255,255, isFocused ? 1 : 0.8),
-                        hintStyle: widget.darkMode ? TextStyle(color: Colors.grey[500]) : null,
+                        fillColor:
+                            widget.darkMode
+                                ? Color.fromRGBO(
+                                  32,
+                                  30,
+                                  80,
+                                  isFocused ? 1 : 0.8,
+                                )
+                                : Color.fromRGBO(
+                                  255,
+                                  255,
+                                  255,
+                                  isFocused ? 1 : 0.8,
+                                ),
+                        hintStyle:
+                            widget.darkMode
+                                ? TextStyle(color: Colors.grey[500])
+                                : null,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 12,
@@ -246,9 +384,15 @@ class _MapPageState extends State<MapPage> {
                           borderRadius: BorderRadius.circular(24),
                           borderSide: BorderSide.none,
                         ),
-                        prefixIcon: widget.darkMode ? Icon(Icons.search, color: Colors.grey[500]) : Icon(Icons.search),
+                        prefixIcon:
+                            widget.darkMode
+                                ? Icon(Icons.search, color: Colors.grey[500])
+                                : Icon(Icons.search),
                       ),
-                      style: widget.darkMode ? TextStyle(color: Colors.white) : null,
+                      style:
+                          widget.darkMode
+                              ? TextStyle(color: Colors.white)
+                              : null,
                     ),
                   ),
                 ],
@@ -269,8 +413,8 @@ class _MapPageState extends State<MapPage> {
       _selectedDisplay = Marker(
         width:
             max(
-              plantSpecie.commonName.length * 14,
-              plantSpecie.scientificName.length * 10,
+              plantSpecie.commonName.length * 14 + 30,
+              plantSpecie.scientificName.length * 10 + 30,
             ) +
             30,
         height: 70,
@@ -375,12 +519,43 @@ class _MapPageState extends State<MapPage> {
     });
   }
 
+  Marker buildClusterMarker(Cluster cluster) {
+    print(cluster.getSize());
+    return Marker(
+      width: cluster.getSize().toDouble(),
+      height: cluster.getSize().toDouble(),
+      point: cluster.location,
+      child: Container(
+        alignment: Alignment.center,
+        width: cluster.getSize().toDouble(),
+        height: cluster.getSize().toDouble(),
+        decoration: BoxDecoration(
+          color: cluster.getColor(),
+          shape: BoxShape.circle,
+          border: Border.all(color: Colors.white, width: 2),
+        ),
+        child: Text(
+          cluster.quantity.toString(),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+      ),
+    );
+  }
+
   Marker buildZoomAwareMarker({
     required double currentZoom,
     required double zoomThreshold,
     required PlantFinding plantFindingInfo,
     required PlantSpecie plantSpecieInfo,
   }) {
+    print('LATITUDE:');
+    print(plantFindingInfo.location.latitude);
+    print('LONGITUDE:');
+    print(plantFindingInfo.location.longitude);
     bool showDetailed = currentZoom >= zoomThreshold;
     return Marker(
       point: plantFindingInfo.location,
