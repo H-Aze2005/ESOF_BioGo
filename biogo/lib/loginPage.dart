@@ -5,6 +5,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'signUpPage.dart';
 import 'tags.dart';
 import 'utils.dart';
+import 'forgotPassword.dart';
 
 class LoginPage extends StatefulWidget {
   @override
@@ -166,14 +167,31 @@ class _LoginPageState extends State<LoginPage> {
                     Align(
                       alignment: Alignment.centerLeft,
                       child: TextButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ForgotPasswordPage(),
+                            ),
+                          );
+                        },
                         child: const Text(
                           'Esqueceu-se da Password?',
                           style: TextStyle(color: Colors.blue),
                         ),
                       ),
                     ),
-                    Image.asset('public/arrow-up-right.png'),
+                    GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ForgotPasswordPage(),
+                          ),
+                        );
+                      },
+                      child: Image.asset('public/arrow-up-right.png'),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 4),

@@ -4,6 +4,7 @@
 ### Added
 - Added Dark Mode
 - Added Hamburger menu
+- Password reset functionality
 
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
@@ -11,6 +12,7 @@
 - Response handling when adding species to collection
 - Flash was not correctly initialized when flipping camera
 - Fixed some issues with displaying multiple images and multiple finding locations
+- Fixed points displayed for new species was 13, changed it to the correct value, '10'
 
 ## [1.0.2] - 2025-05-2
 ### Added
