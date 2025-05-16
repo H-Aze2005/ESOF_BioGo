@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'tags.dart';
+import 'weeklyRanking.dart';
 
 class RankingPage extends StatefulWidget {
   final bool darkMode;
@@ -12,7 +14,7 @@ class RankingPage extends StatefulWidget {
 }
 
 class _RankingPageState extends State<RankingPage> {
-  final int _pageSize = 10; // Number of players per page
+  final int _pageSize = 5; // Number of players per page
   DocumentSnapshot? _lastDocument;
   bool _isLoading = false;
   bool _hasMore = true;
@@ -144,37 +146,80 @@ class _RankingPageState extends State<RankingPage> {
               'public/blob.png',
             ),
           ),
+          Column(
+            children: [
+              const SizedBox(height: 32), // Adds space at the top
+              Hero(
+                tag: Tags.rankings,
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                          onPressed: () {},
+                          child: Text(
+                            'All Time',
+                            style: TextStyle(
+                              fontSize: 24,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        TextButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => RankingPage(darkMode: widget.darkMode),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'Weekly',
+                            style: TextStyle(
+                              fontSize: 24,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Container(
+                          width: MediaQuery.of(context).size.width * 0.3,
+                          height: 4,
+                          color: Colors.black,
+                        ),
+                        Container(
+                          width: MediaQuery.of(context).size.width * 0.45,
+                          height: 4,
+                          color: Colors.transparent,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20), // Adds space between the row and the current user card
 
-          // List of players with pagination
-          Padding(
-            padding: const EdgeInsets.only(top: 30),
-            child: NotificationListener<ScrollNotification>(
-              onNotification: (scrollNotification) {
-                if (scrollNotification is ScrollEndNotification &&
-                    scrollNotification.metrics.pixels == scrollNotification.metrics.maxScrollExtent) {
-                  _fetchPlayers();
-                }
-                return false;
-              },
-              child: ListView.builder(
-                itemCount: _players.length + (_hasMore ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (index == _players.length) {
-                    return Center(child: CircularProgressIndicator());
-                  }
-
-                  final player = _players[index];
-                  return Card(
-                    margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              // Current user card
+              if (_currentUser != null && _currentUserPlacement != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Card(
                     elevation: 4,
-                    color: Color.fromRGBO(200, 200, 200, 0.4),
+                    color: Color.fromRGBO(117, 117, 117, 0.2),
                     shadowColor: Colors.transparent,
                     child: ListTile(
                       leading: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '${index + 1}',
+                            '$_currentUserPlacement',
                             style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w800,
@@ -183,100 +228,115 @@ class _RankingPageState extends State<RankingPage> {
                           SizedBox(width: 15),
                           CircleAvatar(
                             backgroundColor: Color(0xffaceca1),
-                            child: Text(player.name[0]),
+                            child: Text(_currentUser?.name[0] ?? '?'),
                           ),
                         ],
                       ),
                       title: Text(
-                        player.name,
+                        _currentUser?.name ?? 'Unknown',
                         style: TextStyle(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      subtitle: Text('Species: ${player.species}${index < 3 ? ' • Points: ${player.points}' : ''}'),
-                      trailing: index < 3
-                          ? Container(
-                              decoration: BoxDecoration(
-                                color: switch (index) {
-                                  0 => Color.fromRGBO(255, 231, 14, 1),
-                                  1 => Color.fromRGBO(192, 192, 192, 1),
-                                  2 => Color.fromRGBO(255, 134, 66, 1),
-                                  _ => throw Error()
-                                },
-                                shape: BoxShape.circle,
-                              ),
-                              child: Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 2.5, horizontal: 2.5),
-                                  child: Icon(
-                                    Icons.stars_rounded,
-                                    color: switch (index) {
-                                      0 => Color.fromRGBO(255, 199, 0, 1),
-                                      1 => Color.fromRGBO(131, 131, 131, 1),
-                                      2 => Color.fromRGBO(211, 63, 0, 1),
-                                      _ => throw Error()
-                                    },
-                                    size: 40,
-                                  )),
-                            )
-                          : Text(
-                              '${player.points} pts',
-                              style: TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-
-          // Current user card
-          if (_currentUser != null && _currentUserPlacement != null)
-          Positioned(
-            bottom: 70, // Adjust to place it above the navbar
-            left: 1,
-            right: 1,
-            child: Card(
-              
-              elevation: 4,
-              color: Color.fromRGBO(255, 255, 255, 0.8),
-              shadowColor: Colors.transparent,
-              child: ListTile(
-                leading: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '$_currentUserPlacement',
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w800,
+                      subtitle: Text('Species: ${_currentUser?.species ?? 0} • Points: ${_currentUser?.points ?? 0}'),
+                      trailing: Text(
+                        '${_currentUser?.points ?? 0} pts',
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    SizedBox(width: 15),
-                    CircleAvatar(
-                      backgroundColor: Color(0xffaceca1),
-                      child: Text(_currentUser?.name[0] ?? '?'),
-                    ),
-                  ],
-                ),
-                title: Text(
-                  _currentUser?.name ?? 'Unknown',
-                  style: TextStyle(
-                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                subtitle: Text('Species: ${_currentUser?.species ?? 0} • Points: ${_currentUser?.points ?? 0}'),
-                trailing: Text(
-                  '${_currentUser?.points ?? 0} pts',
-                  style: TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
+
+              // Player list
+              SizedBox(
+                height: 8 * 70.0, // Each ListTile has an approximate height of 72. Adjust if needed.
+                child: NotificationListener<ScrollNotification>(
+                  onNotification: (scrollNotification) {
+                    if (scrollNotification is ScrollEndNotification &&
+                        scrollNotification.metrics.pixels == scrollNotification.metrics.maxScrollExtent) {
+                      _fetchPlayers();
+                    }
+                    return false;
+                  },
+                  child: ListView.builder(
+                    itemCount: _players.length + (_hasMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == _players.length) {
+                        return Center(child: CircularProgressIndicator());
+                      }
+
+                      final player = _players[index];
+                      return Card(
+                        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        elevation: 4,
+                        color: Color.fromRGBO(200, 200, 200, 0.4),
+                        shadowColor: Colors.transparent,
+                        child: ListTile(
+                          leading: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                '${index + 1}',
+                                style: TextStyle(
+                                  fontSize: 26,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              SizedBox(width: 15),
+                              CircleAvatar(
+                                backgroundColor: Color(0xffaceca1),
+                                child: Text(player.name[0]),
+                              ),
+                            ],
+                          ),
+                          title: Text(
+                            player.name,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          subtitle: Text('Species: ${player.species}${index < 3 ? ' • Points: ${player.points}' : ''}'),
+                          trailing: index < 3
+                              ? Container(
+                                  decoration: BoxDecoration(
+                                    color: switch (index) {
+                                      0 => Color.fromRGBO(255, 231, 14, 1),
+                                      1 => Color.fromRGBO(192, 192, 192, 1),
+                                      2 => Color.fromRGBO(255, 134, 66, 1),
+                                      _ => throw Error()
+                                    },
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Padding(
+                                      padding: EdgeInsets.symmetric(vertical: 2.5, horizontal: 2.5),
+                                      child: Icon(
+                                        Icons.stars_rounded,
+                                        color: switch (index) {
+                                          0 => Color.fromRGBO(255, 199, 0, 1),
+                                          1 => Color.fromRGBO(131, 131, 131, 1),
+                                          2 => Color.fromRGBO(211, 63, 0, 1),
+                                          _ => throw Error()
+                                        },
+                                        size: 40,
+                                      )),
+                                )
+                              : Text(
+                                  '${player.points} pts',
+                                  style: TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ),
-            ),
+            ],
           ),
         ],
       ),
