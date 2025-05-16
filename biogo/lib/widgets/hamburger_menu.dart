@@ -1,3 +1,4 @@
+import 'package:biogo/loginPage.dart';
 import 'package:biogo/profile.dart';
 import 'package:flutter/material.dart';
 
@@ -121,8 +122,10 @@ class _HamburgerMenuState extends State<HamburgerMenu> {
                 ],
               ),
               onTap: () {
-                Navigator.of(context).pop();
-                Navigator.of(context).pop();
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => LoginPage())
+                );
               },
             ),
           ),
