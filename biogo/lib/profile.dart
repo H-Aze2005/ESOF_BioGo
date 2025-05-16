@@ -1,6 +1,7 @@
 import 'package:biogo/main.dart';
 import 'package:biogo/tags.dart';
 import 'package:biogo/widgets/CustomInput.dart';
+import 'package:biogo/widgets/yes_no_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -58,6 +59,14 @@ class _ProfilePageState extends State<ProfilePage> {
   Future<void> updateUsername() async {
     String newUsername = _usernameController.text.trim();
     if (newUsername.isEmpty) return;
+
+    bool confirmed = await showUpdateConfirmationDialog(
+      context: context,
+      field: "username",
+      darkMode: widget.darkMode,
+    );
+
+    if (!confirmed) return;
 
     await FirebaseFirestore.instance
         .collection('users')
