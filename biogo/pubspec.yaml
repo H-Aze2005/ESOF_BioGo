@@ -52,6 +52,7 @@ dependencies:
   google_generative_ai: ^0.4.7
   location: ^5.0.0
   geocoding: ^2.1.0
+  flutter_markdown: ^0.6.10
 
 dev_dependencies:
   flutter_test:
