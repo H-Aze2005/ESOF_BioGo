@@ -7,6 +7,7 @@
 - Password reset functionality
 - Pagination to ranking and always showing current user in a banner at the bottom of the screen
 - Added markdown parsing for the plant description
+- Added user points and number of species found to the home page
 
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
