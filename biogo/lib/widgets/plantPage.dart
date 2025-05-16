@@ -1,5 +1,6 @@
 import 'package:biogo/services/user_service.dart';
 import 'package:biogo/widgets/photoGallery.dart';
+import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -203,10 +204,24 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
           // Tab content (scrollable)
           Expanded(
             child: SingleChildScrollView(
-              child: Text(
-                plant['description'],
-                style: TextStyle(fontSize: 16, color: widget.darkMode ? Color.fromRGBO(225, 225, 225, 1) : Colors.black87),
-              )
+              child: MarkdownBody(
+                data: plant['description'],
+                styleSheet: MarkdownStyleSheet(
+                  p: TextStyle(
+                    fontSize: 16,
+                    color: widget.darkMode ? const Color.fromRGBO(225, 225, 225, 1) : Colors.black87,
+                  ),
+                  strong: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                  ),
+                  em: TextStyle(
+                    fontStyle: FontStyle.italic,
+                    color: widget.darkMode ? Colors.white70 : Colors.black54,
+                  ),
+                  // Add more styles as needed
+                ),
+              ),
             ),
           ),
         ],
