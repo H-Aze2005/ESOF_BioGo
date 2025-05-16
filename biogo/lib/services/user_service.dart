@@ -278,4 +278,36 @@ class UserService {
       timesIdentified: timesIdentified,
     );
   }
+  static Future<int> fetchUserPoints() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception("No user logged in.");
+
+    final userDoc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get();
+
+    if (userDoc.exists) {
+      return userDoc.data()?['points'] ?? 0;
+    } else {
+      return 0;
+    }
+  }
+  
+  static Future<int> fetchUserSpeciesCount() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception("No user logged in.");
+
+    final plantUserFindingsDoc = await FirebaseFirestore.instance
+        .collection('plantUserFindings')
+        .doc(user.uid)
+        .get();
+
+    if (plantUserFindingsDoc.exists) {
+      final speciesMap = plantUserFindingsDoc.data()?['species'] ?? {};
+      return speciesMap.length;
+    } else {
+      return 0;
+    }
+  }
 }
