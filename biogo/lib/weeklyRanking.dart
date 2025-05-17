@@ -149,63 +149,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
           Column(
             children: [
               const SizedBox(height: 32), // Adds space at the top
-              Hero(
-                tag: Tags.rankings,
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => RankingPage(darkMode: widget.darkMode,),
-                              ),
-                            );
-                          },
-                          child: Text(
-                            'All Time',
-                            style: TextStyle(
-                              fontSize: 24,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {},
-                          child: Text(
-                            'Weekly',
-                            style: TextStyle(
-                              fontSize: 24,
-                              color: Colors.grey[600],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.45,
-                          height: 4,
-                          color: Colors.transparent,
-                        ),
-                        Container(
-                          width: MediaQuery.of(context).size.width * 0.3,
-                          height: 4,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20), // Adds space between the row and the current user card
-
+              
               // Current user card
               if (_currentUser != null && _currentUserPlacement != null)
                 Padding(
