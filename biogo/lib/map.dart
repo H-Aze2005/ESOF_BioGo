@@ -37,7 +37,7 @@ class Cluster {
 
   Color getColor() {
     return Color.fromARGB(
-      255,
+      125,
       150 + (min(1, quantity / amountForColor) * 55).round(),
       205 - (min(1, quantity / amountForColor) * 175).round(),
       150 - (min(1, quantity / amountForColor) * 120).round(),
@@ -45,7 +45,7 @@ class Cluster {
   }
 
   int getSize() {
-    return min(40 + ((quantity / amountForColor) * 40).round(), 80);
+    return min(5000 + ((quantity / amountForColor) * 10000).round(), 10000);
   }
 }
 
@@ -106,7 +106,18 @@ class _MapPageState extends State<MapPage> {
 
   Future<void> _fetch(String username) async {
     var uid;
-    final bounds = _mapController.camera.visibleBounds;
+    final rawBounds = _mapController.camera.visibleBounds;
+    LatLngBounds bounds = rawBounds;
+    if (rawBounds.north - rawBounds.south > 20) {
+      double latCenter = _mapController.camera.center.latitude;
+      bounds.north = latCenter + 20;
+      bounds.south = latCenter - 20;
+    }
+    if (rawBounds.east - rawBounds.west > 20) {
+      double lngCenter = _mapController.camera.center.longitude;
+      bounds.east = lngCenter + 20;
+      bounds.west = lngCenter - 20;
+    }
     _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
@@ -124,7 +135,7 @@ class _MapPageState extends State<MapPage> {
         uid = usernameQuery.docs.first['uid'];
       }
     }
-    print('Zoom: $_currentZoom');
+
     if (_currentZoom < _thresholdZoomForPins) {
       await _fetchClusters(uid, bounds);
     } else {
@@ -134,14 +145,10 @@ class _MapPageState extends State<MapPage> {
 
   void _createPins() {
     if (_currentZoom < _thresholdZoomForPins) {
-      print("CREATING CLUSTERS");
       _createClusters();
     } else {
-      print("CREATING MARKERS");
-      print(_plantFindings.length);
       _createMarkers();
     }
-    print(_markers.length);
   }
 
   void _createMarkers() {
@@ -261,8 +268,6 @@ class _MapPageState extends State<MapPage> {
         setState(() {
           _plantFindings = plantFindings;
         });
-        final lenght = _plantFindings.length;
-        print('FOUND $lenght');
       } else {
         print('EMPTY');
       }
@@ -305,26 +310,25 @@ class _MapPageState extends State<MapPage> {
                 flags: ~InteractiveFlag.doubleTapZoom & ~InteractiveFlag.rotate,
               ),
               onPositionChanged: (position, _) async {
-                if (_canFetch) {
+                setState(() {
+                  _lastZoom = _currentZoom;
+                  _currentZoom = position.zoom;
+                });
+                if (_lastZoom != _currentZoom &&
+                    _currentZoom <= _thresholdZoomForPins) {
+                  _createClusters();
+                } else if (_lastZoom <= _thresholdZoomForPins !=
+                    _currentZoom <= _thresholdZoomForPins) {
+                  _createMarkers();
+                } else if (_lastZoom <= _thresholdZoomForThumbnail !=
+                    _currentZoom <= _thresholdZoomForThumbnail) {
+                  _createMarkers();
+                } else if (_canFetch) {
                   _canFetch = false;
                   await _fetch(_usernameController.text.trim());
-                  setState(() {
-                    _lastZoom = _currentZoom;
-                    _currentZoom = position.zoom;
-                    _createPins();
-                    return;
-                  });
+                  _createPins();
                   Future.delayed(Duration(milliseconds: 500), () {
                     _canFetch = true;
-                  });
-                } else {
-                  setState(() {
-                    _lastZoom = _currentZoom;
-                    _currentZoom = position.zoom;
-                    if (_lastZoom <= _thresholdZoomForThumbnail !=
-                        _currentZoom <= _thresholdZoomForThumbnail) {
-                      _createPins();
-                    }
                   });
                 }
               },
@@ -520,15 +524,16 @@ class _MapPageState extends State<MapPage> {
   }
 
   Marker buildClusterMarker(Cluster cluster) {
-    print(cluster.getSize());
     return Marker(
-      width: cluster.getSize().toDouble(),
-      height: cluster.getSize().toDouble(),
+      width:
+          cluster.getSize().toDouble() /
+          ((_currentZoom - 14) * (_currentZoom - 14)),
+      height:
+          cluster.getSize().toDouble() /
+          ((_currentZoom - 14) * (_currentZoom - 14)),
       point: cluster.location,
       child: Container(
         alignment: Alignment.center,
-        width: cluster.getSize().toDouble(),
-        height: cluster.getSize().toDouble(),
         decoration: BoxDecoration(
           color: cluster.getColor(),
           shape: BoxShape.circle,
@@ -552,10 +557,6 @@ class _MapPageState extends State<MapPage> {
     required PlantFinding plantFindingInfo,
     required PlantSpecie plantSpecieInfo,
   }) {
-    print('LATITUDE:');
-    print(plantFindingInfo.location.latitude);
-    print('LONGITUDE:');
-    print(plantFindingInfo.location.longitude);
     bool showDetailed = currentZoom >= zoomThreshold;
     return Marker(
       point: plantFindingInfo.location,
