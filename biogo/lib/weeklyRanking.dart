@@ -29,7 +29,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
     _fetchCurrentUser();
   }
 
-    Future<void> _fetchCurrentUser() async {
+  Future<void> _fetchCurrentUser() async {
     try {
       // Replace 'currentUserId' with the actual logic to get the logged-in user's ID
       final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? ''; // Fetch the logged-in user's ID
@@ -53,7 +53,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
       // Calculate placement (optional, based on ranking logic)
       final querySnapshot = await FirebaseFirestore.instance
           .collection('users')
-          .orderBy('points', descending: true)
+          .orderBy('weeklyPoints', descending: true)
           .get();
 
       final placement = querySnapshot.docs.indexWhere((doc) => doc.id == currentUserId) + 1;
@@ -62,7 +62,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
         _currentUser = Player(
           name: userData['username'] ?? 'Unknown',
           species: speciesCount,
-          points: userData['points'] ?? 0,
+          points: userData['weeklyPoints'] ?? 0, // Use weeklyPoints here
         );
         _currentUserPlacement = placement;
       });
@@ -80,7 +80,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
 
     Query query = FirebaseFirestore.instance
         .collection('users')
-        .orderBy('points', descending: true)
+        .orderBy('weeklyPoints', descending: true)
         .limit(_pageSize);
 
     if (_lastDocument != null) {
@@ -106,7 +106,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
         return Player(
           name: userData['username'] ?? 'Unknown',
           species: speciesCount,
-          points: userData['points'] ?? 0,
+          points: userData['weeklyPoints'] ?? 0,
         );
       }).toList());
 

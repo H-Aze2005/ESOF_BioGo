@@ -172,7 +172,7 @@ class _RankingPageState extends State<RankingPage> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => RankingPage(darkMode: widget.darkMode),
+                                builder: (context) => WeeklyRankingPage(darkMode: widget.darkMode),
                               ),
                             );
                           },
