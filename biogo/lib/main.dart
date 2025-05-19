@@ -8,13 +8,18 @@ import 'home.dart';
 import 'map.dart';
 import 'camera.dart';
 import 'ranking.dart';
+import 'weeklyRanking.dart';
 import './widgets/bottom_menu.dart';
+import 'package:biogo/services/weekly_reset_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await checkAndResetWeeklyPoints();
+  
   runApp(const MyApp());
 }
 
@@ -40,6 +45,7 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   bool darkMode = false;
   String _username = '';
+  int _rankingTabIndex = 0;
 
   Future<void> _fetchUsername() async {
     try {
@@ -70,6 +76,12 @@ class _MainScreenState extends State<MainScreen> {
     UserService.updateDarkMode(newMode);
   }
 
+  void _onRankingTabTapped(int index) {
+    setState(() {
+      _rankingTabIndex = index;
+    });
+  }
+
   Future<void> _fetchDarkMode() async {
     try {
       bool mode = await UserService.fetchDarkMode();
@@ -93,7 +105,13 @@ class _MainScreenState extends State<MainScreen> {
       Home(isVisible: _selectedIndex == 0, darkMode: darkMode),
       CameraPage(isActive: _selectedIndex == 1, darkMode: darkMode),
       MapPage(darkMode: darkMode),
-      RankingPage(darkMode: darkMode),
+      IndexedStack(
+        index: _rankingTabIndex,
+        children: [
+          RankingPage(darkMode: darkMode),
+          WeeklyRankingPage(darkMode: darkMode),
+        ],
+      ),
     ];
     return Scaffold(
       key: _scaffoldKey,
