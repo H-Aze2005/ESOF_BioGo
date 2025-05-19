@@ -10,12 +10,16 @@ import 'camera.dart';
 import 'ranking.dart';
 import 'weeklyRanking.dart';
 import './widgets/bottom_menu.dart';
+import 'package:biogo/services/weekly_reset_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await checkAndResetWeeklyPoints();
+  
   runApp(const MyApp());
 }
 
