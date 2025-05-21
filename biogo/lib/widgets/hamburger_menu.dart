@@ -7,8 +7,16 @@ class HamburgerMenu extends StatefulWidget {
   final Function(bool) setDarkMode;
   final GlobalKey<ScaffoldState> scaffoldKey;
   final String username;
+  final String? avatarUrl;
 
-  const HamburgerMenu({super.key, required this.darkMode, required this.setDarkMode, required this.scaffoldKey, required this.username});
+  const HamburgerMenu({
+    super.key,
+    required this.darkMode,
+    required this.setDarkMode,
+    required this.scaffoldKey,
+    required this.username,
+    required this.avatarUrl,
+  });
 
   @override
   _HamburgerMenuState createState() => _HamburgerMenuState();
@@ -60,7 +68,9 @@ class _HamburgerMenuState extends State<HamburgerMenu> {
                     SizedBox(width: 15),
                     CircleAvatar(
                       backgroundColor: Color(0xffaceca1),
-                      child: Text(widget.username[0]),
+                      backgroundImage: widget.avatarUrl != null ? NetworkImage(widget.avatarUrl!) : null,
+                      radius: 24.0,
+                      child: widget.avatarUrl == null ? Text(widget.username[0]) : null,
                     ),
                     SizedBox(width: 15),
                     Text(

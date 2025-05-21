@@ -33,6 +33,39 @@ class UserService {
     }
   }
 
+  static Future<String?> fetchAvatarUrl() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception("User not logged in");
+
+    final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('uid', isEqualTo: user.uid)
+          .get();
+
+    if (querySnapshot.docs.isEmpty) return null;
+
+    final doc = querySnapshot.docs.first;
+    final avatarId = doc.data()?['avatarId'];
+
+    if (avatarId == null) return null;
+
+    final query = await FirebaseFirestore.instance
+      .collection('avatars')
+      .where('id', isEqualTo: avatarId)
+      .limit(1)
+      .get();
+
+    if (query.docs.isEmpty) {
+      print("No avatar found for id: $avatarId");
+      return null;
+    }
+
+    final url = query.docs.first.data()['url'];
+    print('URL: $url');
+
+    return url;
+  }
+
   static Future<bool> fetchDarkMode() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {

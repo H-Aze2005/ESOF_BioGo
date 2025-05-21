@@ -51,17 +51,22 @@ class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   bool darkMode = false;
   String _username = '';
+  String? _avatarUrl;
 
-  Future<void> _fetchUsername() async {
+  Future<void> _fetchUserData() async {
     try {
-      String name = await UserService.fetchUsername();
+      final name = await UserService.fetchUsername();
+      final avatarUrl = await UserService.fetchAvatarUrl();
+
       setState(() {
         _username = name;
+        _avatarUrl = avatarUrl;
       });
     } catch (e) {
       print('Error fetching username: $e');
       setState(() {
         _username = 'Error';
+        _avatarUrl = null;
       });
     }
   }
@@ -95,7 +100,7 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _fetchDarkMode();
-    _fetchUsername();
+    _fetchUserData();
   }
 
   @override
@@ -108,7 +113,13 @@ class _MainScreenState extends State<MainScreen> {
     ];
     return Scaffold(
       key: _scaffoldKey,
-      drawer: HamburgerMenu(darkMode: darkMode, setDarkMode: setDarkMode, scaffoldKey: _scaffoldKey, username: _username),
+      drawer: HamburgerMenu(
+        darkMode: darkMode,
+        setDarkMode: setDarkMode,
+        scaffoldKey: _scaffoldKey,
+        username: _username,
+        avatarUrl: _avatarUrl,
+      ),
       body: Stack(
         children: [
           IndexedStack(
