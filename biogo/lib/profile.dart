@@ -28,6 +28,7 @@ class _ProfilePageState extends State<ProfilePage> {
   String email = '';
   String username = '';
   bool isLoading = true;
+  String? usernameError;
 
   @override
   void initState() {
@@ -57,28 +58,36 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Future<void> updateUsername() async {
+    usernameError = null; // Reset error
+
     String newUsername = _usernameController.text.trim();
-    if (newUsername.isEmpty) return;
+    if (newUsername.isEmpty) {
+      setState(() {
+        usernameError = 'Username cannot be empty.';
+      });
+      return;
+    }
 
-    // If the username hasn't changed, no need to proceed
-    if (newUsername == username) return;
+    if (newUsername == username) {
+      setState(() {
+        usernameError = null;
+      });
+      return; // no change
+    }
 
-    // 🔍 Check if username already exists for a different user
-    final querySnapshot = await FirebaseFirestore.instance
+    // Check if username is taken
+    final existing = await FirebaseFirestore.instance
         .collection('users')
         .where('username', isEqualTo: newUsername)
         .get();
 
-    // Check if username is taken by someone else
-    final isTaken = querySnapshot.docs.any((doc) => doc.id != user!.uid);
-    if (isTaken) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('This username is already taken.')),
-      );
+    if (existing.docs.isNotEmpty) {
+      setState(() {
+        usernameError = 'This username is already taken.';
+      });
       return;
     }
 
-    // Ask for confirmation of change
     bool confirmed = await showUpdateConfirmationDialog(
       context: context,
       field: "username",
@@ -87,7 +96,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!confirmed) return;
 
-    // Update username in Firestore
     await FirebaseFirestore.instance
         .collection('users')
         .doc(user!.uid)
@@ -95,11 +103,8 @@ class _ProfilePageState extends State<ProfilePage> {
 
     setState(() {
       username = newUsername;
+      usernameError = null;
     });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Username updated successfully!')),
-    );
   }
 
   Future<void> updatePassword() async {
@@ -166,6 +171,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         label: "Username",
                         inputColor: inputColor,
                         darkMode: widget.darkMode,
+                        errorText: usernameError,
                       ),
                       const SizedBox(height: 16),
                       CustomInput(
