@@ -61,7 +61,6 @@ class UserService {
     }
 
     final url = query.docs.first.data()['url'];
-    print('URL: $url');
 
     return url;
   }

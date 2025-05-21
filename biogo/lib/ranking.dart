@@ -66,10 +66,27 @@ class _RankingPageState extends State<RankingPage> {
                     final speciesMap = plantUserFindingsDoc.data()?['species'] as Map<String, dynamic>? ?? {};
                     final speciesCount = speciesMap.length;
 
+                    // Get avatar URL
+                    final avatarId = userData['avatarId'];
+                    String? avatarUrl;
+
+                    if (avatarId != null) {
+                      final avatarQuery = await FirebaseFirestore.instance
+                          .collection('avatars')
+                          .where('id', isEqualTo: avatarId)
+                          .limit(1)
+                          .get();
+
+                      if (avatarQuery.docs.isNotEmpty) {
+                        avatarUrl = avatarQuery.docs.first.data()['url'];
+                      }
+                    }
+
                     return Player(
                       name: userData['username'] ?? 'Unknown',
                       species: speciesCount,
                       points: userData['points'] ?? 0,
+                      avatarUrl: avatarUrl,
                     );
                   }).toList()),
                   builder: (context, futureSnapshot) {
@@ -99,11 +116,13 @@ class Player {
   final String name;
   final int species;
   final int points;
+  final String? avatarUrl;
 
   Player({
     required this.name,
     required this.species,
     required this.points,
+    this.avatarUrl,
   });
 }
 
@@ -137,7 +156,13 @@ class PlayerList extends StatelessWidget {
                 SizedBox(width: 15),
                 CircleAvatar(
                   backgroundColor: Color(0xffaceca1),
-                  child: Text(player.name[0]),
+                  radius: 24.0,
+                  backgroundImage: player.avatarUrl != null
+                      ? NetworkImage(player.avatarUrl!)
+                      : null,
+                  child: player.avatarUrl == null
+                      ? Text(player.name[0])
+                      : null,
                 ),
               ],
             ),
