@@ -1,24 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'tags.dart';
-import 'ranking.dart';
 
-class WeeklyRankingPage extends StatefulWidget {
+class AllTimeRankingPage extends StatefulWidget {
   final bool darkMode;
 
-  const WeeklyRankingPage({super.key, required this.darkMode});
+  const AllTimeRankingPage({super.key, required this.darkMode});
 
   @override
-  _WeeklyRankingPageState createState() => _WeeklyRankingPageState();
+  AllTimeRankingPageState createState() => AllTimeRankingPageState();
 }
 
-class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
+class AllTimeRankingPageState extends State<AllTimeRankingPage> {
   final int _pageSize = 5; // Number of players per page
   DocumentSnapshot? _lastDocument;
   bool _isLoading = false;
   bool _hasMore = true;
-  List<Player> _players = [];
+  final List<Player> _players = [];
   Player? _currentUser;
   int? _currentUserPlacement;
 
@@ -29,8 +27,8 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
     _fetchCurrentUser();
   }
 
-    @override
-  void didUpdateWidget(covariant WeeklyRankingPage oldWidget) {
+  @override
+  void didUpdateWidget(covariant AllTimeRankingPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     _refreshData();
   }
@@ -69,7 +67,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
       // Calculate placement (optional, based on ranking logic)
       final querySnapshot = await FirebaseFirestore.instance
           .collection('users')
-          .orderBy('weeklyPoints', descending: true)
+          .orderBy('points', descending: true)
           .get();
 
       final placement = querySnapshot.docs.indexWhere((doc) => doc.id == currentUserId) + 1;
@@ -78,12 +76,12 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
         _currentUser = Player(
           name: userData['username'] ?? 'Unknown',
           species: speciesCount,
-          points: userData['weeklyPoints'] ?? 0, // Use weeklyPoints here
+          points: userData['points'] ?? 0,
         );
         _currentUserPlacement = placement;
       });
     } catch (e) {
-      print("Error fetching current user: $e");
+      debugPrint("Error fetching current user: $e");
     }
   }
 
@@ -96,7 +94,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
 
     Query query = FirebaseFirestore.instance
         .collection('users')
-        .orderBy('weeklyPoints', descending: true)
+        .orderBy('points', descending: true)
         .limit(_pageSize);
 
     if (_lastDocument != null) {
@@ -122,7 +120,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
         return Player(
           name: userData['username'] ?? 'Unknown',
           species: speciesCount,
-          points: userData['weeklyPoints'] ?? 0,
+          points: userData['points'] ?? 0,
         );
       }).toList());
 
@@ -165,7 +163,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
           Column(
             children: [
               const SizedBox(height: 32), // Adds space at the top
-              
+             
               // Current user card
               if (_currentUser != null && _currentUserPlacement != null)
                 Padding(

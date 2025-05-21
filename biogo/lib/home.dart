@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'services/user_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'widgets/plantPage.dart';
+import 'widgets/plant_page.dart';
 
 
 class Home extends StatefulWidget {
@@ -45,7 +45,7 @@ class _HomeState extends State<Home> {
       });
       _applyFilters();
     } catch (e) {
-      print('Error fetching user species: $e');
+      debugPrint('Error fetching user species: $e');
     }
   }
 

@@ -3,12 +3,12 @@ import 'package:biogo/widgets/hamburger_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'loginPage.dart';
+import 'login_page.dart';
 import 'home.dart';
 import 'map.dart';
 import 'camera.dart';
 import 'ranking.dart';
-import 'weeklyRanking.dart';
+import 'weekly_ranking.dart';
 import './widgets/bottom_menu.dart';
 import 'package:biogo/services/weekly_reset_service.dart';
 
@@ -37,15 +37,17 @@ class MyApp extends StatelessWidget {
 
 // The main app with navigation
 class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
   @override
-  _MainScreenState createState() => _MainScreenState();
+  MainScreenState createState() => MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   bool darkMode = false;
   String _username = '';
-  int _rankingTabIndex = 0;
+  final int _rankingTabIndex = 0;
 
   Future<void> _fetchUsername() async {
     try {
@@ -54,7 +56,7 @@ class _MainScreenState extends State<MainScreen> {
         _username = name;
       });
     } catch (e) {
-      print('Error fetching username: $e');
+      debugPrint('Error fetching username: $e');
       setState(() {
         _username = 'Error';
       });
@@ -76,18 +78,12 @@ class _MainScreenState extends State<MainScreen> {
     UserService.updateDarkMode(newMode);
   }
 
-  void _onRankingTabTapped(int index) {
-    setState(() {
-      _rankingTabIndex = index;
-    });
-  }
-
   Future<void> _fetchDarkMode() async {
     try {
       bool mode = await UserService.fetchDarkMode();
       setDarkMode(mode);
     } catch (e) {
-      print('Error fetching dark mode: $e');
+      debugPrint('Error fetching dark mode: $e');
       setDarkMode(false);
     }
   }
@@ -101,7 +97,7 @@ class _MainScreenState extends State<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> _pages = [
+    final List<Widget> pages = [
       Home(isVisible: _selectedIndex == 0, darkMode: darkMode),
       CameraPage(isActive: _selectedIndex == 1, darkMode: darkMode),
       MapPage(darkMode: darkMode),
@@ -120,7 +116,7 @@ class _MainScreenState extends State<MainScreen> {
         children: [
           IndexedStack(
             index: _selectedIndex,
-            children: _pages,
+            children: pages,
           ),
 
           // top app bar

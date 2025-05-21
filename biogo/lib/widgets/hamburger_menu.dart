@@ -9,10 +9,10 @@ class HamburgerMenu extends StatefulWidget {
   const HamburgerMenu({super.key, required this.darkMode, required this.setDarkMode, required this.scaffoldKey, required this.username});
 
   @override
-  _HamburgerMenuState createState() => _HamburgerMenuState();
+  HamburgerMenuState createState() => HamburgerMenuState();
 }
 
-class _HamburgerMenuState extends State<HamburgerMenu> {
+class HamburgerMenuState extends State<HamburgerMenu> {
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +69,7 @@ class _HamburgerMenuState extends State<HamburgerMenu> {
                     ),
                   ]),
                   onTap: () {
-                    print("open profile page");
+                    debugPrint("open profile page");
                   },
                 ),
                 Padding(
