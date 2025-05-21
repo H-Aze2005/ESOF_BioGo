@@ -3,6 +3,8 @@ import 'package:biogo/widgets/photoGallery.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class PlantPage extends StatefulWidget {
   final Map<String, dynamic> plant;
@@ -120,6 +122,7 @@ class PlantDetailSection extends StatefulWidget {
 class _PlantDetailSectionState extends State<PlantDetailSection> {
   String? city;
   int selectedTabIndex = 0;
+  int findingsAmount = 0;
 
   void _loadCityName() async {
     if (widget.plant['locations'] == null || widget.plant['locations'] is! List) {
@@ -144,10 +147,46 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
     });
   }
 
+  Future<void> _loadFindingsAmount() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) {
+      print("No user logged in.");
+      return;
+    }
+
+    final plantSpeciesRef = FirebaseFirestore.instance.collection('plantSpecies');
+    final plantUserFindingsRef = FirebaseFirestore.instance.collection('plantUserFindings');
+
+    // Convert the scientific name into the corresponding plantSpeciesId
+    final plantQuery = await plantSpeciesRef
+        .where('scientificName', isEqualTo: widget.plant['scientificName'])
+        .get();
+
+    if (plantQuery.docs.isEmpty) {
+      print("Plant species not found.");
+      return;
+    }
+
+    final plantSpeciesId = plantQuery.docs.first.id;
+
+    // Fetch the user's plantUserFindings document
+    final userFindingsDoc = await plantUserFindingsRef.doc(user.uid).get();
+
+    if (userFindingsDoc.exists) {
+      Map<String, dynamic> speciesMap = userFindingsDoc.data()?['species'] ?? {};
+      if (speciesMap.containsKey(plantSpeciesId)) {
+        setState(() {
+          findingsAmount = speciesMap[plantSpeciesId];
+        });
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _loadCityName();
+    _loadFindingsAmount();
   }
 
   @override
@@ -155,6 +194,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
     super.didUpdateWidget(oldWidget);
     if (widget.plant != oldWidget.plant) {
       _loadCityName(); // Reload city when plant updates
+      _loadFindingsAmount();
     }
   }
 
@@ -162,7 +202,6 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
   @override
   Widget build(BuildContext context) {
     final plant = widget.plant;
-    final findingsAmount = plant['locations']?.length ?? 0;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 30.0),
