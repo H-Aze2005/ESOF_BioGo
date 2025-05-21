@@ -1,3 +1,4 @@
+import 'package:biogo/widgets/custom_button.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -34,15 +35,17 @@ Future<bool> showUpdateConfirmationDialog({
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _dialogButton(
+            customButton(
               label: "No",
               darkMode: darkMode,
+              width: 100,
               onPressed: () => Navigator.of(context).pop(false),
             ),
-            SizedBox(width: 12),
-            _dialogButton(
+            SizedBox(width: 18),
+            customButton(
               label: "Yes",
               darkMode: darkMode,
+              width: 100,
               onPressed: () => Navigator.of(context).pop(true),
             ),
           ],
@@ -50,44 +53,4 @@ Future<bool> showUpdateConfirmationDialog({
       ],
     ),
   ) ?? false;
-}
-
-
-Widget _dialogButton({
-  required String label,
-  required bool darkMode,
-  required VoidCallback onPressed,
-}) {
-  return Container(
-    width: 90,
-    height: 40,
-    padding: EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
-      ),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Container(
-      decoration: BoxDecoration(
-        color: darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white ,
-        borderRadius: BorderRadius.circular(19),
-      ),
-      child: TextButton(
-        style: TextButton.styleFrom(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
-          padding: EdgeInsets.zero,
-        ),
-        onPressed: onPressed,
-        child: Text(
-          label,
-          style: GoogleFonts.montserrat(
-            color: darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
-          ),
-        ),
-      ),
-    ),
-  );
 }

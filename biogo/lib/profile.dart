@@ -1,11 +1,11 @@
 import 'package:biogo/main.dart';
-import 'package:biogo/tags.dart';
 import 'package:biogo/widgets/CustomInput.dart';
+import 'package:biogo/widgets/custom_button.dart';
+import 'package:biogo/widgets/reauthentication_dialog.dart';
 import 'package:biogo/widgets/yes_no_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 class ProfilePage extends StatefulWidget {
   final bool darkMode;
@@ -28,12 +28,44 @@ class _ProfilePageState extends State<ProfilePage> {
   String email = '';
   String username = '';
   bool isLoading = true;
+
   String? usernameError;
+  String? emailError;
+  String? passwordError;
+  String? confirmPasswordError;
+
+  bool isUsernameChanged = false;
+  bool isEmailChanged = false;
+  bool isPasswordChanged = false;
 
   @override
   void initState() {
     super.initState();
     loadUserData();
+
+    // Input Listeners
+    _usernameController.addListener(() {
+      setState(() {
+        isUsernameChanged = _usernameController.text.trim() != username;
+      });
+    });
+
+    _emailController.addListener(() {
+      setState(() {
+        isEmailChanged = _emailController.text.trim() != email;
+      });
+    });
+
+    void updatePasswordChangedState() {
+      isPasswordChanged = _passwordController.text.isNotEmpty || _confirmPasswordController.text.isNotEmpty;
+    }
+
+    _passwordController.addListener(() {
+      setState(() => updatePasswordChangedState());
+    });
+    _confirmPasswordController.addListener(() {
+      setState(() => updatePasswordChangedState());
+    });
   }
 
   Future<void> loadUserData() async {
@@ -104,34 +136,136 @@ class _ProfilePageState extends State<ProfilePage> {
     setState(() {
       username = newUsername;
       usernameError = null;
+      isUsernameChanged = false;
     });
+    
+    FocusScope.of(context).unfocus();
   }
 
-  Future<void> updatePassword() async {
-    String newPassword = _passwordController.text.trim();
-    if (newPassword.length < 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Password must be at least 6 characters.')),
-      );
+  Future<void> updateEmailWithVerification() async {
+    usernameError = null; // Reset error
+
+    String newEmail = _emailController.text.trim();
+    if (newEmail == user!.email) return;
+
+    if (newEmail.isEmpty) {
+      setState(() {
+        emailError = 'Email cannot be empty.';
+      });
       return;
     }
 
+    final confirmed = await showUpdateConfirmationDialog(
+      context: context,
+      field: "email",
+      darkMode: widget.darkMode,
+    );
+    if (!confirmed) return;
+
+    final reauthenticated = await showReauthenticationDialog(
+      context: context,
+      email: user!.email!,
+      darkMode: widget.darkMode,
+    );
+    if (!reauthenticated) return;
+
     try {
-      await user!.updatePassword(newPassword);
-      _passwordController.clear();
+      await user!.verifyBeforeUpdateEmail(newEmail);
+
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user!.uid)
+          .update({'email': newEmail});
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Password updated successfully!')),
+        SnackBar(
+          content: Text("A verification email has been sent to $newEmail."),
+        ),
       );
-    } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Failed to update password: $e')),
-      );
+    } on FirebaseAuthException catch (e) {
+      String message = switch (e.code) {
+        'email-already-in-use' => "This email is already in use.",
+        'invalid-email' => "Invalid email address.",
+        'requires-recent-login' => "Please re-authenticate.",
+        _ => "Error: ${e.message}"
+      };
+      setState(() => emailError = message);
     }
+
+    setState(() {
+      isEmailChanged = false;
+    });
+
+    FocusScope.of(context).unfocus();
   }
 
-  Future<void> saveChanges() async {
-    updateUsername();
+  Future<void> updatePasswordWithReauthentication() async {
+    // Reset errors
+    passwordError = null;
+    confirmPasswordError = null;
+
+    String newPassword = _passwordController.text.trim();
+    String newPasswordConfirmation = _confirmPasswordController.text.trim();
+
+    // Check if passwords are empty
+    if (newPassword.isEmpty) {
+      setState(() {
+        passwordError = 'Password cannot be empty.';
+      });
+      return;
+    }
+    if (newPasswordConfirmation.isEmpty) {
+      setState(() {
+        confirmPasswordError = 'Password confirmation cannot be empty.';
+      });
+      return;
+    }
+
+    // Check if password and confirmation match
+    if (newPassword != newPasswordConfirmation) {
+      setState(() {
+        confirmPasswordError = 'Password confirmation must match';
+      });
+      return;
+    }
+
+    final confirmed = await showUpdateConfirmationDialog(
+      context: context,
+      field: "password",
+      darkMode: widget.darkMode,
+    );
+    if (!confirmed) return;
+
+    final reauthenticated = await showReauthenticationDialog(
+      context: context,
+      email: user!.email!,
+      darkMode: widget.darkMode,
+    );
+    if (!reauthenticated) return;
+
+    try {
+      await user!.updatePassword(newPassword);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("Password updated successfully.")),
+      );
+    } on FirebaseAuthException catch (e) {
+      String message = switch (e.code) {
+        'weak-password' => "Password is too weak.",
+        'requires-recent-login' => "Please re-authenticate.",
+        _ => "Error: ${e.message}"
+      };
+      setState(() => passwordError = message);
+    }
+
+    // Clear inputs
+    _passwordController.text = "";
+    _confirmPasswordController.text = "";
+
+    setState(() {
+      isUsernameChanged = false;
+    });
+
+    FocusScope.of(context).unfocus();
   }
 
   @override
@@ -173,64 +307,62 @@ class _ProfilePageState extends State<ProfilePage> {
                         darkMode: widget.darkMode,
                         errorText: usernameError,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: customButton(
+                          label: "Save Username",
+                          darkMode: widget.darkMode,
+                          onPressed: updateUsername,
+                          width: 180,
+                          enabled: isUsernameChanged,
+                        ),
+                      ),                      
+                      const SizedBox(height: 18),
                       CustomInput(
                         controller: _emailController,
                         label: "Email",
                         inputColor: Colors.transparent,
-                        readOnly: true,
                         darkMode: widget.darkMode,
+                        errorText: emailError,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: customButton(
+                          label: "Save Email",
+                          darkMode: widget.darkMode,
+                          onPressed: updateEmailWithVerification,
+                          width: 180,
+                          enabled: isEmailChanged,
+                        )
+                      ),
+                      const SizedBox(height: 18),
                       CustomInput(
                         controller: _passwordController,
                         label: "New Password",
                         inputColor: inputColor,
                         obscureText: true,
                         darkMode: widget.darkMode,
+                        errorText: passwordError,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                       CustomInput(
                         controller: _confirmPasswordController,
                         label: "Confirm New Password",
                         inputColor: inputColor,
                         obscureText: true,
                         darkMode: widget.darkMode,
+                        errorText: confirmPasswordError,
                       ),
-                      const SizedBox(height: 32),
-                      Hero(
-                        tag: Tags.saveChangesButton,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [
-                                Color(0xFF307BDD), // Blue
-                                Color(0xFF5FBF00), // Green
-                              ],
-                            ),
-                            borderRadius: BorderRadius.circular(10.0),
-                          ),
-                          child: ElevatedButton(
-                            onPressed: saveChanges,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.transparent,
-                              minimumSize: const Size(double.infinity, 50),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(10.0),
-                              ),
-                            ),
-                            child: Text(
-                              'Save Changes',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 30,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
+                      const SizedBox(height: 8),
+                      Center(
+                        child: customButton(
+                          label: "Save Password",
+                          darkMode: widget.darkMode,
+                          onPressed: updatePasswordWithReauthentication,
+                          width: 180,
+                          enabled: isPasswordChanged,
+                        )
                       ),
-                      const SizedBox(height: 32),
                     ],
                   ),
                 ),
