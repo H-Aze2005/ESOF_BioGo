@@ -29,6 +29,22 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
     _fetchCurrentUser();
   }
 
+    @override
+  void didUpdateWidget(covariant WeeklyRankingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refreshData();
+  }
+
+  void _refreshData() {
+    setState(() {
+      _players.clear();
+      _lastDocument = null;
+      _hasMore = true;
+    });
+    _fetchPlayers();
+    _fetchCurrentUser();
+  }
+
   Future<void> _fetchCurrentUser() async {
     try {
       // Replace 'currentUserId' with the actual logic to get the logged-in user's ID

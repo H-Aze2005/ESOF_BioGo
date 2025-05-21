@@ -29,7 +29,23 @@ class _AllTimeRankingPageState extends State<AllTimeRankingPage> {
     _fetchCurrentUser();
   }
 
-    Future<void> _fetchCurrentUser() async {
+  @override
+  void didUpdateWidget(covariant AllTimeRankingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refreshData();
+  }
+
+  void _refreshData() {
+    setState(() {
+      _players.clear();
+      _lastDocument = null;
+      _hasMore = true;
+    });
+    _fetchPlayers();
+    _fetchCurrentUser();
+  }
+
+  Future<void> _fetchCurrentUser() async {
     try {
       // Replace 'currentUserId' with the actual logic to get the logged-in user's ID
       final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? ''; // Fetch the logged-in user's ID
