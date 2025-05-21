@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
@@ -11,8 +10,8 @@ class PlantSpecie {
   String commonName = "";
   String scientificName = "";
   PlantSpecie(String c, String s) {
-    this.commonName = c;
-    this.scientificName = s;
+    commonName = c;
+    scientificName = s;
   }
 }
 
@@ -20,8 +19,8 @@ class PlantFinding {
   LatLng location = LatLng(0, 0);
   String image = "";
   PlantFinding(LatLng l, String i) {
-    this.location = l;
-    this.image = i;
+    location = l;
+    image = i;
   }
 }
 
@@ -31,8 +30,8 @@ class Cluster {
   LatLng location = LatLng(0, 0);
   int quantity = 0;
   Cluster(LatLng latlng, int quantity) {
-    this.location = latlng;
-    this.quantity = quantity;
+    location = latlng;
+    quantity = quantity;
   }
 
   Color getColor() {
@@ -55,10 +54,10 @@ class MapPage extends StatefulWidget {
   const MapPage({super.key, required this.darkMode});
 
   @override
-  _MapPageState createState() => _MapPageState();
+  MapPageState createState() => MapPageState();
 }
 
-class _MapPageState extends State<MapPage> {
+class MapPageState extends State<MapPage> {
   final TextEditingController _usernameController = TextEditingController();
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
   List<Cluster> _clusters = [];
@@ -70,11 +69,11 @@ class _MapPageState extends State<MapPage> {
   final double _thresholdZoomForThumbnail = 14.0;
   final double _thresholdZoomForPins = 10.5;
   double _lastZoom = 0.0;
-  LatLng? _currentPosition = null;
+  LatLng? _currentPosition;
   final FocusNode _focusNode = FocusNode();
   bool _canFetch = true;
 
-  final Location _locationController = new Location();
+  final Location _locationController = Location();
   @override
   void initState() {
     super.initState();
@@ -105,7 +104,7 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _fetch(String username) async {
-    var uid;
+    dynamic uid;
     final rawBounds = _mapController.camera.visibleBounds;
     LatLngBounds bounds = rawBounds;
     if (rawBounds.north - rawBounds.south > 20) {
@@ -194,24 +193,26 @@ class _MapPageState extends State<MapPage> {
         for (var cluster in querySnapshot.docs) {
           final clusterData = cluster.data();
           try {
-            print(clusterData['lat'].runtimeType);
+            debugPrint(clusterData['lat'].runtimeType.toString());
             final LatLng location = LatLng(
               clusterData['lat'].toDouble(),
               clusterData['lng'].toDouble(),
             );
             final amount = clusterData['amount'];
-            print(location);
-            print(amount);
+            debugPrint(location.toString());
+            debugPrint(amount);
             clusters.add(Cluster(location, amount));
           } catch (e) {
-            print('ERROR READING INFORMATION');
+            debugPrint('ERROR READING INFORMATION');
           }
         }
         setState(() {
           _clusters = clusters;
         });
       }
-    } catch (e) {}
+    } catch (e) {
+      debugPrint(e.toString());
+    }
   }
 
   Future<void> _fetchPins(String uid, LatLngBounds bounds) async {
@@ -269,7 +270,7 @@ class _MapPageState extends State<MapPage> {
           _plantFindings = plantFindings;
         });
       } else {
-        print('EMPTY');
+        debugPrint('EMPTY');
       }
     } catch (e) {
       //failed initial query for user
@@ -619,7 +620,7 @@ class _MapPageState extends State<MapPage> {
     if (serviceEnabled) {
       serviceEnabled = await _locationController.requestService();
     } else {
-      print('No service.');
+      debugPrint('No service.');
       return;
     }
     PermissionStatus permissionGranted =
@@ -627,7 +628,7 @@ class _MapPageState extends State<MapPage> {
     if (permissionGranted == PermissionStatus.denied) {
       permissionGranted = await _locationController.requestPermission();
       if (permissionGranted != PermissionStatus.granted) {
-        print('No permission.');
+        debugPrint('No permission.');
         return;
       }
     }
@@ -645,7 +646,7 @@ class _MapPageState extends State<MapPage> {
           _buildPositionMarker();
           _markers.insert(0, _positionMarker);
         });
-        print(_currentPosition);
+        debugPrint(_currentPosition.toString());
       }
     });
   }

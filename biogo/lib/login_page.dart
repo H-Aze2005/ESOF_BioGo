@@ -2,17 +2,19 @@ import 'package:biogo/main.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'signUpPage.dart';
+import 'sign_up_page.dart';
 import 'tags.dart';
 import 'utils.dart';
-import 'forgotPassword.dart';
+import 'forgot_password.dart';
 
 class LoginPage extends StatefulWidget {
+  const LoginPage({super.key});
+
   @override
-  _LoginPageState createState() => _LoginPageState();
+  LoginPageState createState() => LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> {
+class LoginPageState extends State<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -243,8 +245,8 @@ class _LoginPageState extends State<LoginPage> {
                             final email = userDoc.data()['email'] ?? '';
 
                             // Debug: Print the fetched uid
-                            print('UID found for username $username: $uid');
-                            print('Email found for username $username: $email');
+                            debugPrint('UID found for username $username: $uid');
+                            debugPrint('Email found for username $username: $email');
 
                             if (email.isEmpty) {
                               throw FirebaseAuthException(
@@ -255,8 +257,7 @@ class _LoginPageState extends State<LoginPage> {
                             }
 
                             // Authenticate the user with Firebase Authentication
-                            UserCredential userCredential = await FirebaseAuth
-                                .instance
+                            await FirebaseAuth.instance
                                 .signInWithEmailAndPassword(
                                   email: email,
                                   password: password,
@@ -287,14 +288,14 @@ class _LoginPageState extends State<LoginPage> {
                           }
                         } on FirebaseAuthException catch (e) {
                           if (e.code == 'user-not-found') {
-                            print('No user found for that email.');
+                            debugPrint('No user found for that email.');
                           } else if (e.code == 'wrong-password') {
-                            print('Wrong password provided for that user.');
+                            debugPrint('Wrong password provided for that user.');
                             setState(() {
                               passwordInput = Colors.red; // Update border color
                             });
                           } else {
-                            print('Erro: ${e.message}');
+                            debugPrint('Erro: ${e.message}');
                           }
                         }
                       },

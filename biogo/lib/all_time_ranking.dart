@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'tags.dart';
-import 'weeklyRanking.dart';
 
 class AllTimeRankingPage extends StatefulWidget {
   final bool darkMode;
@@ -10,15 +8,15 @@ class AllTimeRankingPage extends StatefulWidget {
   const AllTimeRankingPage({super.key, required this.darkMode});
 
   @override
-  _AllTimeRankingPageState createState() => _AllTimeRankingPageState();
+  AllTimeRankingPageState createState() => AllTimeRankingPageState();
 }
 
-class _AllTimeRankingPageState extends State<AllTimeRankingPage> {
+class AllTimeRankingPageState extends State<AllTimeRankingPage> {
   final int _pageSize = 5; // Number of players per page
   DocumentSnapshot? _lastDocument;
   bool _isLoading = false;
   bool _hasMore = true;
-  List<Player> _players = [];
+  final List<Player> _players = [];
   Player? _currentUser;
   int? _currentUserPlacement;
 
@@ -29,7 +27,23 @@ class _AllTimeRankingPageState extends State<AllTimeRankingPage> {
     _fetchCurrentUser();
   }
 
-    Future<void> _fetchCurrentUser() async {
+  @override
+  void didUpdateWidget(covariant AllTimeRankingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refreshData();
+  }
+
+  void _refreshData() {
+    setState(() {
+      _players.clear();
+      _lastDocument = null;
+      _hasMore = true;
+    });
+    _fetchPlayers();
+    _fetchCurrentUser();
+  }
+
+  Future<void> _fetchCurrentUser() async {
     try {
       // Replace 'currentUserId' with the actual logic to get the logged-in user's ID
       final String currentUserId = FirebaseAuth.instance.currentUser?.uid ?? ''; // Fetch the logged-in user's ID
@@ -67,7 +81,7 @@ class _AllTimeRankingPageState extends State<AllTimeRankingPage> {
         _currentUserPlacement = placement;
       });
     } catch (e) {
-      print("Error fetching current user: $e");
+      debugPrint("Error fetching current user: $e");
     }
   }
 

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:biogo/main.dart';
-import 'loginPage.dart';
+import 'login_page.dart';
 import 'tags.dart';
 
 class ForgotPasswordPage extends StatelessWidget {
   final TextEditingController _emailController = TextEditingController();
 
-  Color userInput = Colors.transparent;
-  Color passwordInput = Colors.transparent;
+  final Color userInput = Colors.transparent;
+  final Color passwordInput = Colors.transparent;
+
+  ForgotPasswordPage({super.key});
 
   @override
   Widget build(BuildContext context) {

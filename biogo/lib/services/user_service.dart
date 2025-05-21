@@ -283,11 +283,14 @@ class UserService {
     final userDoc = await usersRef.doc(user.uid).get();
     if (userDoc.exists) {
       final currentPoints = userDoc.data()?['points'] ?? 0;
+      final currentWeeklyPoints = userDoc.data()?['weeklyPoints'] ?? 0;
       await usersRef.doc(user.uid).update({
         'points': currentPoints + pointsEarned,
+        'weeklyPoints': currentWeeklyPoints + pointsEarned,
       });
     }
   }
+  
 
   Future<int> calculatePointsForSpecies(String scientificName) async {
     final user = FirebaseAuth.instance.currentUser;

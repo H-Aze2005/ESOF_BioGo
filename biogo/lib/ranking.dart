@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'weeklyRanking.dart';
-import 'allTimeRanking.dart';
+import 'weekly_ranking.dart';
+import 'all_time_ranking.dart';
 import 'tags.dart';
 
 class RankingPage extends StatefulWidget {
@@ -9,10 +9,10 @@ class RankingPage extends StatefulWidget {
   const RankingPage({super.key, required this.darkMode});
 
   @override
-  _RankingPageState createState() => _RankingPageState();
+  RankingPageState createState() => RankingPageState();
 }
 
-class _RankingPageState extends State<RankingPage> {
+class RankingPageState extends State<RankingPage> {
   int _selectedTabIndex = 0; // Track the selected tab (0 for All Time, 1 for Weekly)
 
   @override

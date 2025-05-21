@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 
 Future<void> checkAndResetWeeklyPoints() async {
   try {
@@ -31,12 +32,12 @@ Future<void> checkAndResetWeeklyPoints() async {
         }
 
         await batch.commit();
-        print('Weekly points reset successfully.');
+        debugPrint('Weekly points reset successfully.');
       }
     } else {
-      print('weeklyReset document does not exist.');
+      debugPrint('weeklyReset document does not exist.');
     }
   } catch (e) {
-    print('Error resetting weekly points: $e');
+    debugPrint('Error resetting weekly points: $e');
   }
 }

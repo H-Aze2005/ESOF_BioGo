@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'tags.dart';
-import 'ranking.dart';
 
 class WeeklyRankingPage extends StatefulWidget {
   final bool darkMode;
@@ -10,21 +8,37 @@ class WeeklyRankingPage extends StatefulWidget {
   const WeeklyRankingPage({super.key, required this.darkMode});
 
   @override
-  _WeeklyRankingPageState createState() => _WeeklyRankingPageState();
+  WeeklyRankingPageState createState() => WeeklyRankingPageState();
 }
 
-class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
+class WeeklyRankingPageState extends State<WeeklyRankingPage> {
   final int _pageSize = 5; // Number of players per page
   DocumentSnapshot? _lastDocument;
   bool _isLoading = false;
   bool _hasMore = true;
-  List<Player> _players = [];
+  final List<Player> _players = [];
   Player? _currentUser;
   int? _currentUserPlacement;
 
   @override
   void initState() {
     super.initState();
+    _fetchPlayers();
+    _fetchCurrentUser();
+  }
+
+    @override
+  void didUpdateWidget(covariant WeeklyRankingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _refreshData();
+  }
+
+  void _refreshData() {
+    setState(() {
+      _players.clear();
+      _lastDocument = null;
+      _hasMore = true;
+    });
     _fetchPlayers();
     _fetchCurrentUser();
   }
@@ -67,7 +81,7 @@ class _WeeklyRankingPageState extends State<WeeklyRankingPage> {
         _currentUserPlacement = placement;
       });
     } catch (e) {
-      print("Error fetching current user: $e");
+      debugPrint("Error fetching current user: $e");
     }
   }
 
