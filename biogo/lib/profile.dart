@@ -60,6 +60,25 @@ class _ProfilePageState extends State<ProfilePage> {
     String newUsername = _usernameController.text.trim();
     if (newUsername.isEmpty) return;
 
+    // If the username hasn't changed, no need to proceed
+    if (newUsername == username) return;
+
+    // 🔍 Check if username already exists for a different user
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('username', isEqualTo: newUsername)
+        .get();
+
+    // Check if username is taken by someone else
+    final isTaken = querySnapshot.docs.any((doc) => doc.id != user!.uid);
+    if (isTaken) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('This username is already taken.')),
+      );
+      return;
+    }
+
+    // Ask for confirmation of change
     bool confirmed = await showUpdateConfirmationDialog(
       context: context,
       field: "username",
@@ -68,6 +87,7 @@ class _ProfilePageState extends State<ProfilePage> {
 
     if (!confirmed) return;
 
+    // Update username in Firestore
     await FirebaseFirestore.instance
         .collection('users')
         .doc(user!.uid)
@@ -107,7 +127,6 @@ class _ProfilePageState extends State<ProfilePage> {
 
   Future<void> saveChanges() async {
     updateUsername();
-    updatePassword();
   }
 
   @override
