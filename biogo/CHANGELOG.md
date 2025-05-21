@@ -20,6 +20,7 @@
 - Fixed points displayed for new species was 13, changed it to the correct value, '10'
 - Fixed fetching logic on map to be more efficient
 - Fixed drawing logic on map to be more responsive
+- Fixed most problems identified by flutter, such as file names, private fields, non-final fields, etc...
 
 ## [1.0.2] - 2025-05-2
 ### Added
