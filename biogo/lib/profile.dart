@@ -6,6 +6,7 @@ import 'package:biogo/widgets/yes_no_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class ProfilePage extends StatefulWidget {
   final bool darkMode;
@@ -37,6 +38,11 @@ class _ProfilePageState extends State<ProfilePage> {
   bool isUsernameChanged = false;
   bool isEmailChanged = false;
   bool isPasswordChanged = false;
+
+  int? selectedAvatarId;
+  String? selectedAvatarUrl;
+  int userPoints = 0;
+  List<Map<String, dynamic>> avatars = [];
 
   @override
   void initState() {
@@ -83,10 +89,35 @@ class _ProfilePageState extends State<ProfilePage> {
           username = userData['username'] ?? '';
           _usernameController.text = username;
           _emailController.text = email;
+          userPoints = userData['points'];
+          selectedAvatarId = userData['avatarId'];
           isLoading = false;
         });
+
+        // Load all available avatars
+        loadAvatars();
       }
     }
+  }
+  
+  Future<void> loadAvatars() async {
+    final snapshot = await FirebaseFirestore.instance.collection('avatars').get();
+
+    setState(() {
+      avatars = snapshot.docs
+        .map((doc) => doc.data())
+        .where((data) => data['id'] != null && data['url'] != null && data['unlockPoints'] != null)
+        .toList();
+    });
+
+    // Set avatar URL for display
+    final selected = avatars.firstWhere(
+      (avatar) => avatar['id'] == selectedAvatarId,
+      orElse: () => {},
+    );
+    setState(() {
+      selectedAvatarUrl = selected['url'];
+    });
   }
 
   Future<void> updateUsername() async {
@@ -268,10 +299,34 @@ class _ProfilePageState extends State<ProfilePage> {
     FocusScope.of(context).unfocus();
   }
 
+  Future<void> updateAvatar(Map<String, dynamic> avatar) async {
+    if (selectedAvatarId == avatar['id']) return; // Already selected
+
+    bool confirmed = await showUpdateConfirmationDialog(
+      context: context,
+      field: "avatar",
+      darkMode: widget.darkMode,
+    );
+
+    if (!confirmed) return;
+
+    await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user!.uid)
+        .update({'avatarId': avatar['id']});
+
+    setState(() {
+      selectedAvatarId = avatar['id'];
+      selectedAvatarUrl = avatar['url'];
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-          
+    final sortedAvatars = [...avatars]
+      ..sort((a, b) => (a['unlockPoints'] ?? 0).compareTo(b['unlockPoints'] ?? 0));
+
+    return Scaffold(  
       body: isLoading
           ? Center(child: CircularProgressIndicator())
           : Stack(
@@ -291,15 +346,93 @@ class _ProfilePageState extends State<ProfilePage> {
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: ListView(
                     children: [
-                      const SizedBox(height: 96),
+                      const SizedBox(height: 12),
                       Center(
-                        child: Image.asset(
-                          'public/BioGoLogo.png',
-                          width: 180,
-                          height: 180,
+                        child: Text(
+                          "Edit Profile",
+                          style: GoogleFonts.montserrat(
+                            color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                            fontWeight: widget.darkMode ? FontWeight.w500 : FontWeight.bold,
+                            fontSize: 32
+                          ),
+                        ),
+                      ),                      
+                      const SizedBox(height: 24),
+                      // Avatar Picker
+                      Text(
+                        "Choose Avatar",
+                        style: GoogleFonts.montserrat(
+                          color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                          fontWeight: widget.darkMode ? FontWeight.w500 : FontWeight.bold,
+                          fontSize: 16
                         ),
                       ),
-                      const SizedBox(height: 48),
+                      SizedBox(
+                        height: 120,
+                        child: avatars.isEmpty
+                            ? Center(child: CircularProgressIndicator())
+                            : ListView.separated(
+                                scrollDirection: Axis.horizontal,
+                                itemCount: sortedAvatars.length,
+                                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                                itemBuilder: (context, index) {
+                                  final avatar = sortedAvatars[index];
+                                  final isSelected = avatar['id'] == selectedAvatarId;
+                                  final isLocked = avatar['unlockPoints'] > userPoints;
+
+                                  return GestureDetector(
+                                    onTap: isLocked ? null : () => updateAvatar(avatar),
+                                    child: Column(
+                                      children: [
+                                        Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            Container(
+                                              decoration: BoxDecoration(
+                                                border: Border.all(
+                                                  color: isSelected ? Color(0xFF307BDD) : Colors.transparent,
+                                                  width: 4,
+                                                ),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              child: CircleAvatar(
+                                                backgroundImage: NetworkImage(avatar['url']),
+                                                radius: 40,
+                                                foregroundColor: isLocked ? Colors.black.withValues(alpha: 0.4) : null,
+                                                foregroundImage: isLocked ? null : NetworkImage(avatar['url']),
+                                                child: isLocked
+                                                    ? Container(
+                                                        decoration: BoxDecoration(
+                                                          color: Colors.black.withValues(alpha: 0.4),
+                                                          shape: BoxShape.circle,
+                                                        ),
+                                                      )
+                                                    : null,
+                                              ),
+                                            ),
+                                            if (isLocked)
+                                              const Icon(Icons.lock, color: Colors.white, size: 30),
+                                          ],
+                                        ),
+                                        if (isLocked)
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 4),
+                                            child: Text(
+                                              '${avatar['unlockPoints']} pts',
+                                              style: GoogleFonts.montserrat(
+                                                color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  );
+                                },
+                              ),
+                      ),
+                      const SizedBox(height: 24),
+                      // Edit Username
                       CustomInput(
                         controller: _usernameController,
                         label: "Username",
@@ -318,6 +451,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         ),
                       ),                      
                       const SizedBox(height: 18),
+                      // Edit Email
                       CustomInput(
                         controller: _emailController,
                         label: "Email",
@@ -336,6 +470,7 @@ class _ProfilePageState extends State<ProfilePage> {
                         )
                       ),
                       const SizedBox(height: 18),
+                      // Change Password
                       CustomInput(
                         controller: _passwordController,
                         label: "New Password",
