@@ -45,7 +45,7 @@ class UserService {
     if (querySnapshot.docs.isEmpty) return null;
 
     final doc = querySnapshot.docs.first;
-    final avatarId = doc.data()?['avatarId'];
+    final avatarId = doc.data()['avatarId'];
 
     if (avatarId == null) return null;
 

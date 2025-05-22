@@ -436,7 +436,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       CustomInput(
                         controller: _usernameController,
                         label: "Username",
-                        inputColor: inputColor,
                         darkMode: widget.darkMode,
                         errorText: usernameError,
                       ),
@@ -455,7 +454,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       CustomInput(
                         controller: _emailController,
                         label: "Email",
-                        inputColor: Colors.transparent,
                         darkMode: widget.darkMode,
                         errorText: emailError,
                       ),
@@ -474,7 +472,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       CustomInput(
                         controller: _passwordController,
                         label: "New Password",
-                        inputColor: inputColor,
                         obscureText: true,
                         darkMode: widget.darkMode,
                         errorText: passwordError,
@@ -483,7 +480,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       CustomInput(
                         controller: _confirmPasswordController,
                         label: "Confirm New Password",
-                        inputColor: inputColor,
                         obscureText: true,
                         darkMode: widget.darkMode,
                         errorText: confirmPasswordError,

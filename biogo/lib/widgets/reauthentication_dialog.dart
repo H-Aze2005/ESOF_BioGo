@@ -42,7 +42,6 @@ Future<bool> showReauthenticationDialog({
                 controller: _passwordController,
                 label: "Password",
                 obscureText: true,
-                inputColor: Colors.transparent,
                 darkMode: darkMode,
                 errorText: errorText,
               )

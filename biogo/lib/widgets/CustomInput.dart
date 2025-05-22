@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 class CustomInput extends StatefulWidget {
   final TextEditingController controller;
   final String label;
-  final Color inputColor;
   final bool darkMode;
   final String? hintText;
   final bool obscureText;
@@ -17,7 +16,6 @@ class CustomInput extends StatefulWidget {
     super.key,
     required this.controller,
     required this.label,
-    required this.inputColor,
     this.darkMode = false,
     this.hintText,
     this.obscureText = false,
@@ -42,7 +40,7 @@ class _CustomInputState extends State<CustomInput> {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = widget.errorText != null ? Colors.red : widget.inputColor;
+    final borderColor = widget.errorText != null ? Colors.red : Colors.transparent;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
