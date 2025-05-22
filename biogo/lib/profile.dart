@@ -1,5 +1,5 @@
 import 'package:biogo/main.dart';
-import 'package:biogo/widgets/CustomInput.dart';
+import 'package:biogo/widgets/custom_input.dart';
 import 'package:biogo/widgets/custom_button.dart';
 import 'package:biogo/widgets/reauthentication_dialog.dart';
 import 'package:biogo/widgets/yes_no_dialog.dart';

@@ -1,4 +1,4 @@
-import 'package:biogo/widgets/CustomInput.dart';
+import 'package:biogo/widgets/custom_input.dart';
 import 'package:biogo/widgets/submit_button.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
