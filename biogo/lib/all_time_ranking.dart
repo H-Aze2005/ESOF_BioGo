@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AllTimeRankingPage extends StatefulWidget {
   final bool darkMode;
@@ -206,22 +207,34 @@ class AllTimeRankingPageState extends State<AllTimeRankingPage> {
               if (_currentUser != null && _currentUserPlacement != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Card(
-                    elevation: 4,
-                    color: Color.fromRGBO(117, 117, 117, 0.2),
-                    shadowColor: Colors.transparent,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: widget.darkMode
+                          ? const Color.fromRGBO(32, 30, 80, 1.0)
+                          : Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(width: 2.0, color: Color.fromARGB(255, 48, 123, 221)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color.fromARGB(80, 48, 123, 221),
+                          blurRadius: 20,
+                          offset: Offset(0, 0),
+                        ),
+                      ],
+                    ),
                     child: ListTile(
                       leading: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             '$_currentUserPlacement',
-                            style: TextStyle(
-                              fontSize: 26,
-                              fontWeight: FontWeight.w800,
+                            style: GoogleFonts.montserrat(
+                              fontSize: 26.0,
+                              fontWeight: FontWeight.bold,
+                              color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)
                             ),
                           ),
-                          SizedBox(width: 15),
+                          SizedBox(width: 10),
                           CircleAvatar(
                             backgroundColor: Color(0xffaceca1),
                             radius: 24.0,
@@ -236,16 +249,26 @@ class AllTimeRankingPageState extends State<AllTimeRankingPage> {
                       ),
                       title: Text(
                         _currentUser?.name ?? 'Unknown',
-                        style: TextStyle(
+                        style: GoogleFonts.montserrat(
+                          fontSize: 18.0,
                           fontWeight: FontWeight.w700,
+                          color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)
                         ),
                       ),
-                      subtitle: Text('Species: ${_currentUser?.species ?? 0} • Points: ${_currentUser?.points ?? 0}'),
+                      subtitle: Text(
+                        'Species: ${_currentUser?.species ?? 0}',
+                        style: GoogleFonts.montserrat(
+                          fontSize: 14.0,
+                          fontWeight: FontWeight.w500,
+                          color: widget.darkMode ? const Color.fromARGB(255, 192, 192, 192) : const Color.fromARGB(255, 131, 131, 131)
+                        ),
+                      ),
                       trailing: Text(
                         '${_currentUser?.points ?? 0} pts',
-                        style: TextStyle(
-                          fontSize: 22,
+                        style: GoogleFonts.montserrat(
+                          fontSize: 22.0,
                           fontWeight: FontWeight.w600,
+                          color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)
                         ),
                       ),
                     ),
@@ -271,73 +294,97 @@ class AllTimeRankingPageState extends State<AllTimeRankingPage> {
                       }
 
                       final player = _players[index];
-                      return Card(
-                        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        elevation: 4,
-                        color: Color.fromRGBO(200, 200, 200, 0.4),
-                        shadowColor: Colors.transparent,
-                        child: ListTile(
-                          leading: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                '${index + 1}',
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              SizedBox(width: 15),
-                              CircleAvatar(
-                                backgroundColor: Color(0xffaceca1),
-                                radius: 24.0,
-                                backgroundImage: player.avatarUrl != null
-                                    ? NetworkImage(player.avatarUrl!)
-                                    : null,
-                                child: player.avatarUrl == null
-                                    ? Text(player.name[0])
-                                    : null,
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: widget.darkMode
+                                ? const Color.fromRGBO(32, 30, 80, 1.0)
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(12),
+                            border: player.name == _currentUser?.name ? Border.all(width: 2.0, color: Color.fromARGB(255, 48, 123, 221)) : null,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color.fromARGB(80, 48, 123, 221),
+                                blurRadius: 10,
+                                offset: Offset(0, 0),
                               ),
                             ],
                           ),
-                          title: Text(
-                            player.name,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          subtitle: Text('Species: ${player.species}${index < 3 ? ' • Points: ${player.points}' : ''}'),
-                          trailing: index < 3
-                              ? Container(
-                                  decoration: BoxDecoration(
-                                    color: switch (index) {
-                                      0 => Color.fromRGBO(255, 231, 14, 1),
-                                      1 => Color.fromRGBO(192, 192, 192, 1),
-                                      2 => Color.fromRGBO(255, 134, 66, 1),
-                                      _ => throw Error()
-                                    },
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Padding(
-                                      padding: EdgeInsets.symmetric(vertical: 2.5, horizontal: 2.5),
-                                      child: Icon(
-                                        Icons.stars_rounded,
-                                        color: switch (index) {
-                                          0 => Color.fromRGBO(255, 199, 0, 1),
-                                          1 => Color.fromRGBO(131, 131, 131, 1),
-                                          2 => Color.fromRGBO(211, 63, 0, 1),
-                                          _ => throw Error()
-                                        },
-                                        size: 40,
-                                      )),
-                                )
-                              : Text(
-                                  '${player.points} pts',
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w600,
+                          child: ListTile(
+                            leading: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  '${index + 1}',
+                                  style: GoogleFonts.montserrat(
+                                    fontSize: 26.0,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)
                                   ),
                                 ),
+                                SizedBox(width: 15),
+                                CircleAvatar(
+                                  backgroundColor: Color(0xffaceca1),
+                                  radius: 24.0,
+                                  backgroundImage: player.avatarUrl != null
+                                      ? NetworkImage(player.avatarUrl!)
+                                      : null,
+                                  child: player.avatarUrl == null
+                                      ? Text(player.name[0])
+                                      : null,
+                                ),
+                              ],
+                            ),
+                            title: Text(
+                              player.name,
+                              style: GoogleFonts.montserrat(
+                                fontSize: 18.0,
+                                fontWeight: FontWeight.w700,
+                                color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)
+                              ),
+                            ),
+                            subtitle: Text(
+                              'Species: ${player.species}${index < 3 ? ' • Points: ${player.points}' : ''}',
+                              style: GoogleFonts.montserrat(
+                                fontSize: 14.0,
+                                fontWeight: FontWeight.w500,
+                                color: widget.darkMode ? const Color.fromARGB(255, 192, 192, 192) : const Color.fromARGB(255, 131, 131, 131)
+                              ),
+                            ),
+                            trailing: index < 3
+                                ? Container(
+                                    decoration: BoxDecoration(
+                                      color: switch (index) {
+                                        0 => Color.fromRGBO(255, 231, 14, 1),
+                                        1 => Color.fromRGBO(192, 192, 192, 1),
+                                        2 => Color.fromRGBO(255, 134, 66, 1),
+                                        _ => throw Error()
+                                      },
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Padding(
+                                        padding: EdgeInsets.symmetric(vertical: 2.5, horizontal: 2.5),
+                                        child: Icon(
+                                          Icons.stars_rounded,
+                                          color: switch (index) {
+                                            0 => Color.fromRGBO(255, 199, 0, 1),
+                                            1 => Color.fromRGBO(131, 131, 131, 1),
+                                            2 => Color.fromRGBO(211, 63, 0, 1),
+                                            _ => throw Error()
+                                          },
+                                          size: 40,
+                                        )),
+                                  )
+                                : Text(
+                                    '${player.points} pts',
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 22.0,
+                                      fontWeight: FontWeight.w600,
+                                      color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)
+                                    ),
+                                  ),
+                          ),
                         ),
                       );
                     },
