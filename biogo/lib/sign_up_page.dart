@@ -1,10 +1,11 @@
+import 'package:biogo/widgets/custom_input.dart';
+import 'package:biogo/widgets/submit_button.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:biogo/main.dart';
 import 'login_page.dart';
 import 'tags.dart';
-import 'utils.dart';
 
 class SignUpPage extends StatefulWidget {
   const SignUpPage({super.key});
@@ -17,103 +18,97 @@ class SignUpPageState extends State<SignUpPage> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
+  final TextEditingController _confirmPasswordController = TextEditingController();
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  Color emailInputColor = Colors.transparent;
-  Color usernameInputColor = Colors.transparent;
-  Color passwordInputColor = Colors.transparent;
-  Color passwordConfirmInputColor = Colors.transparent;
+  String? emailError;
+  String? usernameError;
+  String? passwordError;
+  String? confirmPasswordError;
 
   void _signUp() async {
     final email = _emailController.text.trim();
     final username = _usernameController.text.trim();
     final password = _passwordController.text.trim();
     final confirmPassword = _confirmPasswordController.text.trim();
+
     setState(() {
-      passwordInputColor = Colors.transparent;
-      emailInputColor = Colors.transparent;
-      usernameInputColor = Colors.transparent;
-      passwordConfirmInputColor = Colors.transparent;
+      emailError = null;
+      usernameError = null;
+      passwordError = null;
+      confirmPasswordError = null;
     });
+
+    // Empty check
     if (email.isEmpty) {
       setState(() {
-        emailInputColor = Colors.red;
+        emailError = 'Email cannot be empty.';
       });
-      Utils.printError(context, 'Email is empty!');
       return;
     }
     if (username.isEmpty) {
       setState(() {
-        usernameInputColor = Colors.red;
+        usernameError = 'Username cannot be empty.';
       });
-      Utils.printError(context, 'username is empty!');
       return;
     }
-    //pass check
+  
+    // Password check
     if (password.isEmpty) {
       setState(() {
-        passwordInputColor = Colors.red;
+        passwordError = 'Password cannot be empty.';
       });
-      Utils.printError(context, 'Password is empty!');
       return;
     }
     if (confirmPassword.isEmpty) {
       setState(() {
-        passwordConfirmInputColor = Colors.red;
+        confirmPasswordError = 'Password confirmation cannot be empty.';
       });
-      Utils.printError(context, 'You must confirm your password!');
       return;
     }
     if (password != confirmPassword) {
       setState(() {
-        passwordInputColor = Colors.red;
-        passwordConfirmInputColor = Colors.red;
+        confirmPasswordError = 'Password confirmation must match.';
       });
-      Utils.printError(context, 'Passwords do not match.');
       return;
     }
-    //email check
+
+    // Email check
     final emailQuery =
         await FirebaseFirestore.instance
             .collection('users')
             .where('email', isEqualTo: email)
             .get();
+
     if (emailQuery.docs.isNotEmpty) {
-      Utils.printError(context, 'That email is already in use.');
       setState(() {
-        emailInputColor = Colors.red;
+        emailError = 'This email is already registered.';
       });
       return;
     }
+
+    // Username check
     final usernameQuery =
         await FirebaseFirestore.instance
             .collection('users')
             .where('username', isEqualTo: username)
             .get();
-    //username check
     if (usernameQuery.docs.isNotEmpty) {
-      Utils.printError(context, 'That username is already in use.');
       setState(() {
-        usernameInputColor = Colors.red;
+        usernameError = 'This username is already taken.';
       });
       return;
     }
-    //All good
+
+    // All good
     setState(() {
-      passwordInputColor = Colors.transparent;
-      emailInputColor = Colors.transparent;
-      usernameInputColor = Colors.transparent;
+      emailError = null;
+      usernameError = null;
+      passwordError = null;
+      confirmPasswordError = null;
     });
-    if (password != confirmPassword) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Passwords do not match')));
-      return;
-    }
 
     try {
       // Create user in Firebase Authentication
@@ -135,14 +130,31 @@ class SignUpPageState extends State<SignUpPage> {
       });
 
       // Navigate to the main screen
+      if (!mounted) return;
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => MainScreen()),
       );
+    } on FirebaseAuthException catch(e) {
+      setState(() {
+        switch (e.code) {
+          case 'invalid-email':
+            emailError = 'Please enter a valid email address.';
+            break;
+          case 'email-already-in-use':
+            emailError = 'This email is already registered.';
+            break;
+          case 'weak-password':
+            passwordError = 'The password is too weak (minimum 6 characters).';
+            break;
+          default:
+            emailError = 'An unexpected error occurred: ${e.message}';
+        }
+      });      
     } catch (e) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      setState(() {
+        emailError = 'An unexpected error occurred.';
+      });
     }
   }
 
@@ -230,131 +242,36 @@ class SignUpPageState extends State<SignUpPage> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                TextField(
+                CustomInput(
                   controller: _emailController,
-                  decoration: InputDecoration(
-                    labelText: 'Email',
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(
-                        color: emailInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color: emailInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
+                  label: "Email",
+                  errorText: emailError,
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CustomInput(
                   controller: _usernameController,
-                  decoration: InputDecoration(
-                    labelText: 'Username',
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(
-                        color: usernameInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color: usernameInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
+                  label: "Username",
+                  errorText: usernameError,
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CustomInput(
                   controller: _passwordController,
+                  label: "Password",
                   obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(
-                        color: passwordInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color: passwordInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
+                  errorText: passwordError,
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CustomInput(
                   controller: _confirmPasswordController,
+                  label: "Confirm Password",
                   obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'Confirm Password',
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(
-                        color: passwordConfirmInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color: passwordConfirmInputColor,
-                        width: 2.0,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
+                  errorText: confirmPasswordError,
                 ),
                 const SizedBox(height: 16),
-                Hero(
-                  tag: Tags.logButton,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF307BDD), // Blue
-                          Color(0xFF5FBF00), // Green
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(10.0),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: _signUp,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        minimumSize: const Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.0),
-                        ),
-                      ),
-                      child: const Text(
-                        'Sign Up',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
+                SubmitButton(
+                  label: "Sign Up",
+                  onPressed: _signUp,
+                  tag: Tags.logButton
                 ),
               ],
             ),

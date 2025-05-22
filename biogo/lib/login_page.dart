@@ -1,10 +1,11 @@
 import 'package:biogo/main.dart';
+import 'package:biogo/widgets/custom_input.dart';
+import 'package:biogo/widgets/submit_button.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'sign_up_page.dart';
 import 'tags.dart';
-import 'utils.dart';
 import 'forgot_password.dart';
 
 class LoginPage extends StatefulWidget {
@@ -18,8 +19,87 @@ class LoginPageState extends State<LoginPage> {
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
-  Color userInput = Colors.transparent;
-  Color passwordInput = Colors.transparent;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
+
+  String? usernameError;
+  String? passwordError;
+
+  void _logIn() async {
+    final username = _usernameController.text.trim();
+    final password = _passwordController.text.trim();
+
+    // Reset errors
+    setState(() {
+      usernameError = null;
+      passwordError = null;
+    });
+
+    // Empty check
+    if (username.isEmpty) {
+      setState(() {
+        usernameError = 'Username cannot be empty.';
+      });
+      return;
+    }
+
+    if (password.isEmpty) {
+      setState(() {
+        passwordError = 'Password cannot be empty.';
+      });
+      return;
+    }
+
+    try {
+      // Find the email associated with the username
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('username', isEqualTo: username)
+          .limit(1)
+          .get();
+
+      if (querySnapshot.docs.isEmpty) {
+        setState(() => usernameError = 'No account with this username.');
+        return;
+      }
+
+      // Get the user document
+      final userData = querySnapshot.docs.first.data();
+      final email = userData['email'] ?? '';
+
+      if (email.isEmpty) {
+        setState(() => usernameError = 'Email not found for this username.');
+        return;
+      }
+
+      // Try logging in with email and password
+      await _auth.signInWithEmailAndPassword(email: email, password: password);
+
+      if (!mounted) return;
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => MainScreen()),
+      );
+
+    } on FirebaseAuthException catch (e) {
+      setState(() {
+        switch (e.code) {
+          case 'user-not-found':
+            usernameError = 'No account with this username.';
+            break;
+          case 'wrong-password':
+            passwordError = 'Wrong password.';
+            break;
+          case 'invalid-email':
+            usernameError = 'Invalid email in account.';
+            break;
+          default:
+            usernameError = 'An unexpected error occurred: ${e.message}';
+        }
+      });
+    } catch (e) {
+      setState(() => usernameError = 'Something went wrong. Please try again.');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -105,65 +185,18 @@ class LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 32),
-                TextField(
+                CustomInput(
                   controller: _usernameController,
-                  decoration: InputDecoration(
-                    labelText: 'Username',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(color: userInput, width: 2.0),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(
-                        color:
-                            userInput, // Border color when the field is not focused
-                        width: 2.0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color:
-                            userInput, // Border color when the field is focused
-                        width: 2.0,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
+                  label: "Username",
+                  errorText: usernameError,
                 ),
                 const SizedBox(height: 16),
-                TextField(
+                CustomInput(
                   controller: _passwordController,
+                  label: "Password",
                   obscureText: true,
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(color: userInput, width: 2.0),
-                    ),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10.0),
-                      borderSide: BorderSide(
-                        color:
-                            userInput, // Border color when the field is not focused
-                        width: 2.0,
-                      ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(20.0),
-                      borderSide: BorderSide(
-                        color:
-                            userInput, // Border color when the field is focused
-                        width: 2.0,
-                      ),
-                    ),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
+                  errorText: passwordError,
                 ),
-                const SizedBox(height: 0),
                 Row(
                   children: [
                     Align(
@@ -197,125 +230,10 @@ class LoginPageState extends State<LoginPage> {
                   ],
                 ),
                 const SizedBox(height: 4),
-                Hero(
-                  tag: Tags.logButton,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [
-                          Color(0xFF307BDD), // Blue
-                          Color(0xFF5FBF00), // Green
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(10.0),
-                    ),
-                    child: ElevatedButton(
-                      onPressed: () async {
-                        try {
-                          // Get the username from the TextField
-                          final username = _usernameController.text.trim();
-                          final password =
-                              _passwordController.text
-                                  .trim(); // Replace with a password TextField if needed
-
-                          if (username.isEmpty || password.isEmpty) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Por favor preenche o nome de utilizador e a palavra-passe.',
-                                ),
-                              ),
-                            );
-                            return;
-                          }
-
-                          // Query Firestore to find the email associated with the username
-                          final querySnapshot =
-                              await FirebaseFirestore.instance
-                                  .collection('users')
-                                  .where('username', isEqualTo: username)
-                                  .get();
-
-                          if (querySnapshot.docs.isNotEmpty) {
-                            // Get the user document
-                            final userDoc = querySnapshot.docs.first;
-
-                            // Extract the uid from the document
-                            final uid = userDoc.data()['uid'];
-                            final email = userDoc.data()['email'] ?? '';
-
-                            // Debug: Print the fetched uid
-                            debugPrint('UID found for username $username: $uid');
-                            debugPrint('Email found for username $username: $email');
-
-                            if (email.isEmpty) {
-                              throw FirebaseAuthException(
-                                code: 'missing-email',
-                                message:
-                                    'O email não foi encontrado na base de dados.',
-                              );
-                            }
-
-                            // Authenticate the user with Firebase Authentication
-                            await FirebaseAuth.instance
-                                .signInWithEmailAndPassword(
-                                  email: email,
-                                  password: password,
-                                );
-
-                            setState(() {
-                              userInput =
-                                  Colors.transparent; // Update border color
-                              passwordInput = Colors.transparent;
-                            });
-
-                            // Navigate to the Home screen
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => MainScreen(),
-                              ),
-                            );
-                          } else {
-                            // No user found with the provided username
-                            setState(() {
-                              userInput = Colors.red; // Update border color
-                            });
-                            Utils.printError(
-                              context,
-                              'No user found for the username: $username',
-                            );
-                          }
-                        } on FirebaseAuthException catch (e) {
-                          if (e.code == 'user-not-found') {
-                            debugPrint('No user found for that email.');
-                          } else if (e.code == 'wrong-password') {
-                            debugPrint('Wrong password provided for that user.');
-                            setState(() {
-                              passwordInput = Colors.red; // Update border color
-                            });
-                          } else {
-                            debugPrint('Erro: ${e.message}');
-                          }
-                        }
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        minimumSize: const Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10.0),
-                        ),
-                      ),
-                      child: const Text(
-                        'Login',
-                        style: TextStyle(
-                          fontSize: 30,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
+                SubmitButton(
+                  label: "Log In",
+                  onPressed: _logIn,
+                  tag: Tags.logButton
                 ),
               ],
             ),
