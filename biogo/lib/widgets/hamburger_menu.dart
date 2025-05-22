@@ -1,4 +1,4 @@
-import 'package:biogo/loginPage.dart';
+import 'package:biogo/login_page.dart';
 import 'package:biogo/profile.dart';
 import 'package:flutter/material.dart';
 
@@ -19,10 +19,10 @@ class HamburgerMenu extends StatefulWidget {
   });
 
   @override
-  _HamburgerMenuState createState() => _HamburgerMenuState();
+  HamburgerMenuState createState() => HamburgerMenuState();
 }
 
-class _HamburgerMenuState extends State<HamburgerMenu> {
+class HamburgerMenuState extends State<HamburgerMenu> {
 
   @override
   Widget build(BuildContext context) {

@@ -4,6 +4,12 @@
 ### Added
 - Added Dark Mode
 - Added Hamburger menu
+- Password reset functionality
+- Pagination to ranking and always showing current user in a banner at the bottom of the screen
+- Added markdown parsing for the plant description
+- Added user points and number of species found to the home page
+- Added clusters to map
+- Added tab to ranking to differentiate between all time points and weekly points, weekly pointss reset every monday
 
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
@@ -11,6 +17,10 @@
 - Response handling when adding species to collection
 - Flash was not correctly initialized when flipping camera
 - Fixed some issues with displaying multiple images and multiple finding locations
+- Fixed points displayed for new species was 13, changed it to the correct value, '10'
+- Fixed fetching logic on map to be more efficient
+- Fixed drawing logic on map to be more responsive
+- Fixed most problems identified by flutter, such as file names, private fields, non-final fields, etc...
 
 ## [1.0.2] - 2025-05-2
 ### Added

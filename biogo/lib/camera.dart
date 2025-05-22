@@ -12,10 +12,10 @@ class CameraPage extends StatefulWidget {
   const CameraPage({super.key, required this.isActive, required this.darkMode});
 
   @override
-  _CameraPageState createState() => _CameraPageState();
+  CameraPageState createState() => CameraPageState();
 }
 
-class _CameraPageState extends State<CameraPage> {
+class CameraPageState extends State<CameraPage> {
   List<CameraDescription> _cameras = [];
   CameraController? _controller;
   bool isFlashOn = false;
@@ -309,7 +309,7 @@ class _CameraPageState extends State<CameraPage> {
                     );
                   }
 
-                  print('User said YES and species was added');
+                  debugPrint('User said YES and species was added');
                 },
                 child: Text(
                   'Yes',
@@ -387,7 +387,7 @@ class _CameraPageState extends State<CameraPage> {
           ],
         ),
       );
-      print(e);
+      debugPrint(e.toString());
     }
     // Clear photos after identification
     setState(() {
@@ -641,7 +641,7 @@ class _CameraPageState extends State<CameraPage> {
                                     ),
                                   ],
                                 );
-                              }).toList(),
+                              }),
                             ],
                           ),
                         ),
