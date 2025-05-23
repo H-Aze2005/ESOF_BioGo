@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.3] - 2025-05-30
+### Fixes
+- Fixed redirecting between plant marker (in map) and plant page
+
 ## [1.0.3] - 2025-05-23
 ### Added
 - Added Dark Mode
