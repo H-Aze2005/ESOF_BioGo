@@ -125,7 +125,7 @@ class _HomeState extends State<Home> {
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return Text(
-                                    'Loading...', // Show loading text while waiting
+                                    '...', // Show loading text while waiting
                                     style: GoogleFonts.montserrat(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -178,7 +178,7 @@ class _HomeState extends State<Home> {
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
                                   return Text(
-                                    'Loading...', // Show loading text while waiting
+                                    '...', // Show loading text while waiting
                                     style: GoogleFonts.montserrat(
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
@@ -374,7 +374,7 @@ class _HomeState extends State<Home> {
 
                                 // Plant info
                                 Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+                                  padding: const EdgeInsets.only(top: 8.0, left: 12.0, right: 12.0),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     mainAxisSize: MainAxisSize.min, // Ensures the column takes only the necessary space
