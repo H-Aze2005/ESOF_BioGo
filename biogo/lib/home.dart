@@ -4,7 +4,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'widgets/plant_page.dart';
 
-
 class Home extends StatefulWidget {
   final bool isVisible;
   final bool darkMode;

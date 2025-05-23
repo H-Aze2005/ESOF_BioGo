@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 import 'dart:math';
+import 'widgets/plant_page.dart';
 
 class PlantSpecie {
   String commonName = "";
@@ -426,9 +427,12 @@ class MapPageState extends State<MapPage> {
         point: plantFindingInfo.location,
         child: GestureDetector(
           onTap: () {
-            setState(() {
-              _markers.remove(_selectedDisplay);
-            });
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => PlantPage(plant: {'scientificName': plantSpecie.scientificName}, darkMode: widget.darkMode),
+              ),
+            );
           },
           child: Container(
             padding: EdgeInsets.all(10),
@@ -441,25 +445,25 @@ class MapPageState extends State<MapPage> {
               children: [
                 ClipOval(
                   child:
-                      plantFindingInfo.image != ''
-                          ? Image.network(
-                            plantFindingInfo.image,
-                            width: 50,
-                            height: 50,
-                            fit: BoxFit.cover,
-                          )
-                          : Container(
-                            color: Colors.green.shade200,
-                            width: 50,
-                            height: 50,
-                            child: Center(
-                              child: Icon(
-                                Icons.image,
-                                size: 20,
-                                color: Colors.white,
-                              ),
-                            ),
+                    plantFindingInfo.image != ''
+                      ? Image.network(
+                        plantFindingInfo.image,
+                        width: 50,
+                        height: 50,
+                        fit: BoxFit.cover,
+                      )
+                      : Container(
+                        color: Colors.green.shade200,
+                        width: 50,
+                        height: 50,
+                        child: Center(
+                          child: Icon(
+                            Icons.image,
+                            size: 20,
+                            color: Colors.white,
                           ),
+                        ),
+                      ),
                 ),
                 const SizedBox(width: 10),
                 Column(
