@@ -276,8 +276,7 @@ class WeeklyRankingPageState extends State<WeeklyRankingPage> {
                 ),
 
               // Player list
-              SizedBox(
-                height: 8 * 70.0, // Each ListTile has an approximate height of 72. Adjust if needed.
+              Expanded(
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (scrollNotification) {
                     if (scrollNotification is ScrollEndNotification &&
@@ -391,6 +390,7 @@ class WeeklyRankingPageState extends State<WeeklyRankingPage> {
                   ),
                 ),
               ),
+              SizedBox(height: 85),
             ],
           ),
         ],

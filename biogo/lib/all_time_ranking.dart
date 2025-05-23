@@ -174,7 +174,7 @@ class AllTimeRankingPageState extends State<AllTimeRankingPage> {
     return Player(
       name: userData['username'] ?? 'Unknown',
       species: speciesCount,
-      points: userData['weeklyPoints'] ?? 0,
+      points: userData['points'] ?? 0,
       avatarUrl: avatarUrl,
     );
   }
@@ -276,8 +276,7 @@ class AllTimeRankingPageState extends State<AllTimeRankingPage> {
                 ),
 
               // Player list
-              SizedBox(
-                height: 8 * 70.0, // Each ListTile has an approximate height of 72. Adjust if needed.
+              Expanded(
                 child: NotificationListener<ScrollNotification>(
                   onNotification: (scrollNotification) {
                     if (scrollNotification is ScrollEndNotification &&
@@ -391,6 +390,7 @@ class AllTimeRankingPageState extends State<AllTimeRankingPage> {
                   ),
                 ),
               ),
+              SizedBox(height: 85),
             ],
           ),
         ],

@@ -28,6 +28,9 @@
 - Fixed login errors not showing
 - Fixed ranking page in darkMode
 - Improved authentication to use widgets
+- Fixed plant card duplication bug in Home page
+- Fixed incorrect points display in Ranking Page
+- Fixed incorrect leaderboard display in Ranking Page
 
 ## [1.0.2] - 2025-05-2
 ### Added

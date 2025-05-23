@@ -28,7 +28,7 @@ class RankingPageState extends State<RankingPage> {
           ),
           Column(
             children: [
-              const SizedBox(height: 32), // Adds space at the top
+              const SizedBox(height: 50), // Adds space at the top
               Hero(
                 tag: Tags.rankings,
                 child: Column(
@@ -85,7 +85,7 @@ class RankingPageState extends State<RankingPage> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20), // Adds space between the row and the content
+              const SizedBox(height: 10), // Adds space between the row and the content
 
               // IndexedStack to switch between "All Time" and "Weekly" rankings
               Expanded(
