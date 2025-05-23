@@ -6,6 +6,14 @@
 - Added Hamburger menu
 - Password reset functionality
 - Pagination to ranking and always showing current user in a banner at the bottom of the screen
+- Added markdown parsing for the plant description
+- Added user points and number of species found to the home page
+- Added clusters to map
+- Added tab to ranking to differentiate between all time points and weekly points, weekly pointss reset every monday
+- Added profile edit (username, email and password)
+- Added Ranking Highlight to the logged in user
+- Added Avatars unlockable with points
+- Added password eye icon
 
 ### Fixes
 - Camera usage on start-up (it no longer activates the camera as soon as the user logs in)
@@ -14,6 +22,12 @@
 - Flash was not correctly initialized when flipping camera
 - Fixed some issues with displaying multiple images and multiple finding locations
 - Fixed points displayed for new species was 13, changed it to the correct value, '10'
+- Fixed fetching logic on map to be more efficient
+- Fixed drawing logic on map to be more responsive
+- Fixed most problems identified by flutter, such as file names, private fields, non-final fields, etc...
+- Fixed login errors not showing
+- Fixed ranking page in darkMode
+- Improved authentication to use widgets
 
 ## [1.0.2] - 2025-05-2
 ### Added
@@ -24,6 +38,10 @@
 - Added Ranking Page's frontend
 - Added photo gallery to Camera Page
 - Added Plant Page widget that displays the corresponding plant's information
+- Added Plant identification using photos from camera
+- Added Plant identification Pop-up with error handling
+- Added location of plant identification to the database
+- Added search bar to the main page
 
 ### Fixes
 - Fixed padding on plant names (common and scientific) on gallery cards

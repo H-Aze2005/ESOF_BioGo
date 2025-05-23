@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'services/user_service.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'widgets/plantPage.dart';
+import 'widgets/plant_page.dart';
 
 
 class Home extends StatefulWidget {
@@ -45,7 +45,7 @@ class _HomeState extends State<Home> {
       });
       _applyFilters();
     } catch (e) {
-      print('Error fetching user species: $e');
+      debugPrint('Error fetching user species: $e');
     }
   }
 
@@ -101,6 +101,121 @@ class _HomeState extends State<Home> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(height:50),
+                  // Row for user points and species count
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 8.0),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        // User points
+                        Row(
+                          children: [
+                            Icon(Icons.star, color: Colors.amber, size: 24),
+                            SizedBox(width: 8),
+                            Text(
+                              'Points: ',
+                              style: GoogleFonts.montserrat(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                              ),
+                            ),
+                            FutureBuilder<int>(
+                              future: UserService.fetchUserPoints(), // Fetch points as a Future<int>
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return Text(
+                                    'Loading...', // Show loading text while waiting
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                    ),
+                                  );
+                                } else if (snapshot.hasError) {
+                                  return Text(
+                                    'Error', // Show error text if something goes wrong
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red,
+                                    ),
+                                  );
+                                } else {
+                                  return ShaderMask(
+                                    shaderCallback: (bounds) => const LinearGradient(
+                                      colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                                    ).createShader(bounds),
+                                    child: Text(
+                                      '${snapshot.data}', // Convert the int to String
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white, // required for ShaderMask
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                        // Number of plant species found
+                        Row(
+                          children: [
+                            Icon(Icons.eco, color: Colors.green, size: 24),
+                            SizedBox(width: 8),
+                            Text(
+                              'Species: ',
+                              style: GoogleFonts.montserrat(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                              ),
+                            ),
+                            FutureBuilder<int>(
+                              future: UserService.fetchUserSpeciesCount(), // Fetch species count as a Future<int>
+                              builder: (context, snapshot) {
+                                if (snapshot.connectionState == ConnectionState.waiting) {
+                                  return Text(
+                                    'Loading...', // Show loading text while waiting
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.bold,
+                                      color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                    ),
+                                  );
+                                } else if (snapshot.hasError) {
+                                  return Text(
+                                    'Error', // Show error text if something goes wrong
+                                    style: GoogleFonts.montserrat(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.red,
+                                    ),
+                                  );
+                                } else {
+                                  return ShaderMask(
+                                    shaderCallback: (bounds) => const LinearGradient(
+                                      colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                                    ).createShader(bounds),
+                                    child: Text(
+                                      '${snapshot.data}', // Convert the int to String
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white, // required for ShaderMask
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12),
                   child: Row(
@@ -219,75 +334,75 @@ class _HomeState extends State<Home> {
                                 ),
                               );
                             },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color.fromRGBO(48, 123, 221, 0.2),
-                                blurRadius: 6,
-                                offset: Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              // Image
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: AspectRatio(
-                                  aspectRatio: 1, // ensures the image is square
-                                  child: imageUrl != null
-                                      ? Image.network(
-                                          imageUrl,
-                                          fit: BoxFit.cover,
-                                        )
-                                      : Container(
-                                          color: Colors.green.shade200,
-                                          child: Center(
-                                            child: Icon(
-                                              Icons.image,
-                                              size: 48,
-                                              color: Colors.white,
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: widget.darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color.fromRGBO(48, 123, 221, 0.2),
+                                  blurRadius: 6,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                // Image
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(16),
+                                  child: AspectRatio(
+                                    aspectRatio: 1, // ensures the image is square
+                                    child: imageUrl != null
+                                        ? Image.network(
+                                            imageUrl,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Container(
+                                            color: Colors.green.shade200,
+                                            child: Center(
+                                              child: Icon(
+                                                Icons.image,
+                                                size: 48,
+                                                color: Colors.white,
+                                              ),
                                             ),
                                           ),
-                                        ),
+                                  ),
                                 ),
-                              ),
 
-                              // Plant info
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  mainAxisSize: MainAxisSize.min, // Ensures the column takes only the necessary space
-                                  children: [
-                                    Text(
-                                      plant['commonName'] ?? 'Unknown',
-                                      style: GoogleFonts.montserrat(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16,
-                                        color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                // Plant info
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    mainAxisSize: MainAxisSize.min, // Ensures the column takes only the necessary space
+                                    children: [
+                                      Text(
+                                        plant['commonName'] ?? 'Unknown',
+                                        style: GoogleFonts.montserrat(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 16,
+                                          color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                        ),
+                                        maxLines: 1, // Limits the text to one line
+                                        overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
                                       ),
-                                      maxLines: 1, // Limits the text to one line
-                                      overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
-                                    ),
-                                    Text(
-                                      plant['scientificName'] ?? '',
-                                      style: GoogleFonts.montserrat(
-                                        fontStyle: FontStyle.italic,
-                                        fontSize: 11,
-                                        color: widget.darkMode ? Colors.grey[400] : Colors.grey[700],
+                                      Text(
+                                        plant['scientificName'] ?? '',
+                                        style: GoogleFonts.montserrat(
+                                          fontStyle: FontStyle.italic,
+                                          fontSize: 11,
+                                          color: widget.darkMode ? Colors.grey[400] : Colors.grey[700],
+                                        ),
+                                        maxLines: 1, // Limits the text to one line
+                                        overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
                                       ),
-                                      maxLines: 1, // Limits the text to one line
-                                      overflow: TextOverflow.ellipsis, // Adds ellipsis if the text overflows
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
                             ),
                           ),
                         );

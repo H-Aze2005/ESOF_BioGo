@@ -3,18 +3,23 @@ import 'package:biogo/widgets/hamburger_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'loginPage.dart';
+import 'login_page.dart';
 import 'home.dart';
 import 'map.dart';
 import 'camera.dart';
 import 'ranking.dart';
+import 'weekly_ranking.dart';
 import './widgets/bottom_menu.dart';
+import 'package:biogo/services/weekly_reset_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  await checkAndResetWeeklyPoints();
+  
   runApp(const MyApp());
 }
 
@@ -25,32 +30,51 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: LoginPage(), // Start with login
+      home: FutureBuilder<bool>(
+        future: UserService.isLoggedIn(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return CircularProgressIndicator();
+          } else if (snapshot.hasData && snapshot.data == true) {
+            return MainScreen(); // User is logged in
+          } else {
+            return LoginPage(); // User is not logged in
+          }
+        },
+      ),
     );
   }
 }
 
 // The main app with navigation
 class MainScreen extends StatefulWidget {
+  const MainScreen({super.key});
+
   @override
-  _MainScreenState createState() => _MainScreenState();
+  MainScreenState createState() => MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> {
+class MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
   bool darkMode = false;
   String _username = '';
+  String? _avatarUrl;
+  final int _rankingTabIndex = 0;
 
-  Future<void> _fetchUsername() async {
+  Future<void> _fetchUserData() async {
     try {
-      String name = await UserService.fetchUsername();
+      final name = await UserService.fetchUsername();
+      final avatarUrl = await UserService.fetchAvatarUrl();
+
       setState(() {
         _username = name;
+        _avatarUrl = avatarUrl;
       });
     } catch (e) {
-      print('Error fetching username: $e');
+      debugPrint('Error fetching username: $e');
       setState(() {
         _username = 'Error';
+        _avatarUrl = null;
       });
     }
   }
@@ -75,7 +99,7 @@ class _MainScreenState extends State<MainScreen> {
       bool mode = await UserService.fetchDarkMode();
       setDarkMode(mode);
     } catch (e) {
-      print('Error fetching dark mode: $e');
+      debugPrint('Error fetching dark mode: $e');
       setDarkMode(false);
     }
   }
@@ -84,25 +108,37 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _fetchDarkMode();
-    _fetchUsername();
+    _fetchUserData();
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Widget> _pages = [
+    final List<Widget> pages = [
       Home(isVisible: _selectedIndex == 0, darkMode: darkMode),
       CameraPage(isActive: _selectedIndex == 1, darkMode: darkMode),
       MapPage(darkMode: darkMode),
-      RankingPage(darkMode: darkMode),
+      IndexedStack(
+        index: _rankingTabIndex,
+        children: [
+          RankingPage(darkMode: darkMode),
+          WeeklyRankingPage(darkMode: darkMode),
+        ],
+      ),
     ];
     return Scaffold(
       key: _scaffoldKey,
-      drawer: HamburgerMenu(darkMode: darkMode, setDarkMode: setDarkMode, scaffoldKey: _scaffoldKey, username: _username),
+      drawer: HamburgerMenu(
+        darkMode: darkMode,
+        setDarkMode: setDarkMode,
+        scaffoldKey: _scaffoldKey,
+        username: _username,
+        avatarUrl: _avatarUrl,
+      ),
       body: Stack(
         children: [
           IndexedStack(
             index: _selectedIndex,
-            children: _pages,
+            children: pages,
           ),
 
           // top app bar
