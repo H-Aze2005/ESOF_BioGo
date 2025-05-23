@@ -186,145 +186,291 @@ class _CameraPageState extends State<CameraPage> {
           ),
           actionsAlignment: MainAxisAlignment.center,
           actions: [
-            // "No" Button (smaller)
-            Container(
-              width: 100,
-              height: 40,
-              padding: EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(19),
-                ),
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
-                    padding: EdgeInsets.zero,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              mainAxisSize: MainAxisSize.max,
+              children: [
+                // "No" Button (smaller)
+                Container(
+                  width: 92,
+                  height: 40,
+                  padding: EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
                   ),
-                  onPressed: () {
-                    // Close Pop up
-                    Navigator.of(context).pop();
-                  },
-                  child: Text(
-                    'No',
-                    style: GoogleFonts.montserrat(
-                      color: Color(0xFF201E50),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(19),
+                    ),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: () {
+                        // Close Pop up
+                        Navigator.of(context).pop();
+                      },
+                      child: Text(
+                        'No',
+                        style: GoogleFonts.montserrat(
+                          color: Color(0xFF201E50),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 18,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            // "Yes" Button (larger)
-            Container(
-              width: 150,
-              height: 40,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: TextButton(
-                onPressed: () async {
-                  Navigator.of(context).pop();
+                // "Yes" Button (larger)
+                Container(
+                  width: 140,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: TextButton(
+                    onPressed: () async {
+                      Navigator.of(context).pop();
 
-                  try {
-                    await _userService.addSpeciesToCollection(
-                      photoFiles , species['scientificNameWithoutAuthor'],
-                    );
+                      try {
+                        await _userService.addSpeciesToCollection(
+                          photoFiles , species['scientificNameWithoutAuthor'],
+                        );
 
-                    ScaffoldMessenger.of(scaffoldContext).showSnackBar(
-                      SnackBar(content: Text("Species added to your collection!")),
-                    );
-                  } catch (e) {
-                    showDialog(
-                      context: scaffoldContext,
-                      builder: (_) => AlertDialog(
-                        title: Text(
-                          "Failed to add species",
-                          style: GoogleFonts.montserrat(
-                            color: Color(0xFF201E50),
-                            fontWeight: FontWeight.w700,
-                            fontSize: 20,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        backgroundColor: Colors.white,
-                        content: Text(
-                          e.toString(),
-                          style: GoogleFonts.montserrat(
-                            color: Color(0xFF201E50),
-                            fontWeight: FontWeight.w500,
-                            fontSize: 16,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        actions: [Center(
-                          child: Container(
-                            width: 200,
-                            height: 40,
-                            padding: EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                        ScaffoldMessenger.of(scaffoldContext).showSnackBar(
+                          SnackBar(content: Text("Species added to your collection!")),
+                        );
+                      } catch (e) {
+                        showDialog(
+                          context: scaffoldContext,
+                          builder: (_) => AlertDialog(
+                            title: Text(
+                              "Failed to add species",
+                              style: GoogleFonts.montserrat(
+                                color: Color(0xFF201E50),
+                                fontWeight: FontWeight.w700,
+                                fontSize: 20,
                               ),
-                              borderRadius: BorderRadius.circular(20),
+                              textAlign: TextAlign.center,
                             ),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(19),
+                            backgroundColor: Colors.white,
+                            content: Text(
+                              e.toString(),
+                              style: GoogleFonts.montserrat(
+                                color: Color(0xFF201E50),
+                                fontWeight: FontWeight.w500,
+                                fontSize: 16,
                               ),
-                              child: TextButton(
-                                style: TextButton.styleFrom(
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
-                                  padding: EdgeInsets.zero,
+                              textAlign: TextAlign.center,
+                            ),
+                            actions: [Center(
+                              child: Container(
+                                width: 200,
+                                height: 40,
+                                padding: EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                                  ),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
-                                onPressed: () {
-                                  Navigator.of(scaffoldContext).pop();
-                                },
-                                child: Text(
-                                  'OK',
-                                  style: GoogleFonts.montserrat(
-                                    color: Color(0xFF201E50),
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(19),
+                                  ),
+                                  child: TextButton(
+                                    style: TextButton.styleFrom(
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+                                      padding: EdgeInsets.zero,
+                                    ),
+                                    onPressed: () {
+                                      Navigator.of(scaffoldContext).pop();
+                                    },
+                                    child: Text(
+                                      'OK',
+                                      style: GoogleFonts.montserrat(
+                                        color: Color(0xFF201E50),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 18,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
+                            ],
                           ),
-                        ),
-                        ],
-                      ),
-                    );
-                  }
+                        );
+                      }
 
-                  print('User said YES and species was added');
-                },
-                child: Text(
-                  'Yes',
-                  style: GoogleFonts.montserrat(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 18,
+                      print('User said YES and species was added');
+                    },
+                    child: Text(
+                      'Yes',
+                      style: GoogleFonts.montserrat(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 18,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ),
+              ],
+            )
+            // // "No" Button (smaller)
+            // Container(
+            //   width: 100,
+            //   height: 40,
+            //   padding: EdgeInsets.all(4),
+            //   decoration: BoxDecoration(
+            //     gradient: const LinearGradient(
+            //       colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+            //     ),
+            //     borderRadius: BorderRadius.circular(20),
+            //   ),
+            //   child: Container(
+            //     decoration: BoxDecoration(
+            //       color: Colors.white,
+            //       borderRadius: BorderRadius.circular(19),
+            //     ),
+            //     child: TextButton(
+            //       style: TextButton.styleFrom(
+            //         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+            //         padding: EdgeInsets.zero,
+            //       ),
+            //       onPressed: () {
+            //         // Close Pop up
+            //         Navigator.of(context).pop();
+            //       },
+            //       child: Text(
+            //         'No',
+            //         style: GoogleFonts.montserrat(
+            //           color: Color(0xFF201E50),
+            //           fontWeight: FontWeight.bold,
+            //           fontSize: 18,
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // ),
+            // const SizedBox(width: 10),
+            // // "Yes" Button (larger)
+            // Container(
+            //   width: 150,
+            //   height: 40,
+            //   decoration: BoxDecoration(
+            //     gradient: const LinearGradient(
+            //       colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+            //     ),
+            //     borderRadius: BorderRadius.circular(20),
+            //   ),
+            //   child: TextButton(
+            //     onPressed: () async {
+            //       Navigator.of(context).pop();
+            //
+            //       try {
+            //         await _userService.addSpeciesToCollection(
+            //           photoFiles , species['scientificNameWithoutAuthor'],
+            //         );
+            //
+            //         ScaffoldMessenger.of(scaffoldContext).showSnackBar(
+            //           SnackBar(content: Text("Species added to your collection!")),
+            //         );
+            //       } catch (e) {
+            //         showDialog(
+            //           context: scaffoldContext,
+            //           builder: (_) => AlertDialog(
+            //             title: Text(
+            //               "Failed to add species",
+            //               style: GoogleFonts.montserrat(
+            //                 color: Color(0xFF201E50),
+            //                 fontWeight: FontWeight.w700,
+            //                 fontSize: 20,
+            //               ),
+            //               textAlign: TextAlign.center,
+            //             ),
+            //             backgroundColor: Colors.white,
+            //             content: Text(
+            //               e.toString(),
+            //               style: GoogleFonts.montserrat(
+            //                 color: Color(0xFF201E50),
+            //                 fontWeight: FontWeight.w500,
+            //                 fontSize: 16,
+            //               ),
+            //               textAlign: TextAlign.center,
+            //             ),
+            //             actions: [Center(
+            //               child: Container(
+            //                 width: 200,
+            //                 height: 40,
+            //                 padding: EdgeInsets.all(4),
+            //                 decoration: BoxDecoration(
+            //                   gradient: const LinearGradient(
+            //                     colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+            //                   ),
+            //                   borderRadius: BorderRadius.circular(20),
+            //                 ),
+            //                 child: Container(
+            //                   decoration: BoxDecoration(
+            //                     color: Colors.white,
+            //                     borderRadius: BorderRadius.circular(19),
+            //                   ),
+            //                   child: TextButton(
+            //                     style: TextButton.styleFrom(
+            //                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(19)),
+            //                       padding: EdgeInsets.zero,
+            //                     ),
+            //                     onPressed: () {
+            //                       Navigator.of(scaffoldContext).pop();
+            //                     },
+            //                     child: Text(
+            //                       'OK',
+            //                       style: GoogleFonts.montserrat(
+            //                         color: Color(0xFF201E50),
+            //                         fontWeight: FontWeight.bold,
+            //                         fontSize: 18,
+            //                       ),
+            //                     ),
+            //                   ),
+            //                 ),
+            //               ),
+            //             ),
+            //             ],
+            //           ),
+            //         );
+            //       }
+            //
+            //       print('User said YES and species was added');
+            //     },
+            //     child: Text(
+            //       'Yes',
+            //       style: GoogleFonts.montserrat(
+            //         color: Colors.white,
+            //         fontWeight: FontWeight.bold,
+            //         fontSize: 18,
+            //       ),
+            //     ),
+            //   ),
+            // ),
           ],
         ),
       );
     } catch (e) {
+      String errMessage = "test";
+      if (e is Exception && e.toString() == 'Exception: Failed to identify plant') {
+        errMessage = "The plant failed to be identified, please try again.";
+      } else {
+        errMessage = "Could not access PlantNet, please check your connection.";
+      }
       Navigator.of(context).pop();
       showDialog(
         context: context,
@@ -340,7 +486,8 @@ class _CameraPageState extends State<CameraPage> {
           ),
           backgroundColor: Colors.white,
           content: Text(
-            "The plant failed to be identified, please try again.",
+            // "The plant failed to be identified, please try again.",
+            errMessage,
             style: GoogleFonts.montserrat(
               color: Color(0xFF201E50),
               fontWeight: FontWeight.w500,
@@ -387,6 +534,7 @@ class _CameraPageState extends State<CameraPage> {
           ],
         ),
       );
+      print("ERROR HERE");
       print(e);
     }
     // Clear photos after identification
@@ -479,11 +627,13 @@ class _CameraPageState extends State<CameraPage> {
           Padding(
             padding: const EdgeInsets.only(top: 60, bottom: 85),
             child: Column(
-                children: [
-                  Expanded(
-                    child: CameraPreview(_controller!),
-                  ),
-                ]
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Expanded(
+                  child: CameraPreview(_controller!),
+                ),
+              ]
             ),
           ),
 
