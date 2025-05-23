@@ -46,168 +46,82 @@ class Cluster {
   }
 
   double getSize(double worldWidthPx) {
-    //return max(
-    //  size * (worldWidthPx / worldPerimeter),
-    //  max(25, (25 * (quantity.toString().length / 2))).toDouble(),
-    //);
     return size * (worldWidthPx / worldPerimeter);
   }
 }
 
-class MapPage extends StatefulWidget {
-  final bool darkMode;
-
-  const MapPage({super.key, required this.darkMode});
-
-  @override
-  MapPageState createState() => MapPageState();
-}
-
-class MapPageState extends State<MapPage> {
-  final TextEditingController _usernameController = TextEditingController();
+class MapFetcher {
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
   Map<PlantSpecie, List<PlantFinding>> _findingsInsideClusters = {};
   List<Cluster> _clusters = [];
-  final List<Marker> _markers = [];
-  final MapController _mapController = MapController();
-  Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
-  Marker _positionMarker = Marker(point: LatLng(0, 0), child: Text(''));
-  double _currentZoom = 0.0;
-  final double _thresholdZoomForThumbnail = 17.0;
-  final double _thresholdZoomForPins = 10.5;
-  final int maxClustersToClear = 100;
-  final int maxPlantFindingsToClear = 100;
-  double _lastZoom = 0.0;
-  LatLng? _currentPosition;
-  final FocusNode _focusNode = FocusNode();
-  bool _canFetch = true;
-  bool _canFetchRelease = true;
-  bool _drawFindingsInsideClusters = false;
+  String _username = '';
 
-  final Location _locationController = Location();
-  @override
-  void initState() {
-    super.initState();
-    _getLocationUpdates().then((_) => _buildPositionMarker());
-    _focusNode.addListener(() {
-      setState(() {}); // Rebuild to reflect focus changes
-    });
+  MapFetcher(this._username);
+
+  void setUsername(String newUsername) {
+    this._username = newUsername;
   }
 
-  @override
-  void dispose() {
-    _focusNode.dispose();
-    _usernameController.dispose();
-    super.dispose();
+  String getUsername() {
+    return this._username;
   }
 
-  void _createClusters() {
-    bool addSelected = false;
-    if (_markers.contains(_selectedDisplay)) {
-      addSelected = true;
-    }
-    setState(() {
-      _markers.clear();
-      _markers.add(_positionMarker);
-      for (var cluster in _clusters) {
-        _markers.add(buildClusterMarker(cluster));
-      }
-      if (_drawFindingsInsideClusters) {
-        for (var entry in _findingsInsideClusters.entries) {
-          for (var pFindingInfo in entry.value) {
-            _markers.add(
-              buildMarker(
-                context,
-                pFindingInfo,
-                entry.key,
-                _currentZoom,
-                _thresholdZoomForThumbnail,
-              ),
-            );
-          }
-        }
-      }
-      if (addSelected) {
-        _markers.add(_selectedDisplay);
-      }
-    });
+  Map<PlantSpecie, List<PlantFinding>> getPlantFindings() {
+    return _plantFindings;
   }
 
-  Future<void> _fetch(String username) async {
+  Map<PlantSpecie, List<PlantFinding>> getFindingsInsideClusters() {
+    return _findingsInsideClusters;
+  }
+
+  List<Cluster> getClusters() {
+    return _clusters;
+  }
+
+  Future<void> fetch(
+    LatLngBounds rawBounds,
+    LatLng cameraCenter,
+    double currentZoom,
+    double thresholdZoomForPins,
+  ) async {
     dynamic uid;
-    final rawBounds = _mapController.camera.visibleBounds;
     LatLngBounds bounds = rawBounds;
     if (rawBounds.north - rawBounds.south > 20) {
-      double latCenter = _mapController.camera.center.latitude;
+      double latCenter = cameraCenter.latitude;
       bounds.north = latCenter + 20;
       bounds.south = latCenter - 20;
     }
     if (rawBounds.east - rawBounds.west > 20) {
-      double lngCenter = _mapController.camera.center.longitude;
+      double lngCenter = cameraCenter.longitude;
       bounds.east = lngCenter + 20;
       bounds.west = lngCenter - 20;
     }
-    _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
+    //_selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) {
       return;
     }
-    if (username.isEmpty) {
+    if (_username.isEmpty) {
       uid = user.uid;
     } else {
       final usernameQuery =
           await FirebaseFirestore.instance
               .collection('users')
-              .where('username', isEqualTo: username)
+              .where('username', isEqualTo: _username)
               .get();
       if (usernameQuery.docs.isNotEmpty) {
         uid = usernameQuery.docs.first['uid'];
       }
     }
 
-    if (_currentZoom < _thresholdZoomForPins) {
-      await _fetchClusters(uid, bounds);
+    if (currentZoom < thresholdZoomForPins) {
+      await fetchClusters(uid, bounds);
     } else {
-      await _fetchPins(uid, bounds);
+      await fetchPins(uid, bounds);
     }
   }
 
-  void _createPins() {
-    if (_currentZoom < _thresholdZoomForPins) {
-      _createClusters();
-    } else {
-      _createMarkers();
-    }
-  }
-
-  void _createMarkers() {
-    bool addLater = false;
-    setState(() {
-      if (_markers.contains(_selectedDisplay)) {
-        addLater = true;
-      }
-      _markers.clear();
-      _markers.add(_positionMarker);
-      for (var entry in _plantFindings.entries) {
-        for (var pFindingInfo in entry.value) {
-          _markers.add(
-            buildMarker(
-              context,
-              pFindingInfo,
-              entry.key,
-              _currentZoom,
-              _thresholdZoomForThumbnail,
-            ),
-          );
-        }
-      }
-      if (addLater) {
-        _markers.add(_selectedDisplay);
-      }
-    });
-  }
-
-  Future<void> _fetchClusters(String uid, LatLngBounds bounds) async {
+  Future<void> fetchClusters(String uid, LatLngBounds bounds) async {
     Map<PlantSpecie, List<PlantFinding>> findingsInsideClusters = {};
     try {
       final querySnapshot =
@@ -220,7 +134,6 @@ class MapPageState extends State<MapPage> {
               .where('lng', isLessThan: bounds.east)
               .get();
       if (querySnapshot.docs.isNotEmpty) {
-        _drawFindingsInsideClusters = false;
         List<Cluster> clusters = [];
         for (var cluster in querySnapshot.docs) {
           final clusterData = cluster.data();
@@ -233,7 +146,6 @@ class MapPageState extends State<MapPage> {
           if (amount >= Cluster.minValueForDisplayCluster) {
             clusters.add(Cluster(location, amount));
           } else {
-            _drawFindingsInsideClusters = true;
             final corner1 = LatLng(
               location.latitude - 0.25,
               location.longitude - 0.25,
@@ -243,20 +155,24 @@ class MapPageState extends State<MapPage> {
               location.longitude + 0.25,
             );
             final clusterBounds = LatLngBounds(corner1, corner2);
-            await _fetchPinsToData(uid, clusterBounds, findingsInsideClusters);
+            await fetchPinsToData(uid, clusterBounds, findingsInsideClusters);
           }
         }
-        setState(() {
-          _clusters = clusters;
-          _findingsInsideClusters = findingsInsideClusters;
-        });
+        _clusters = clusters;
+        _findingsInsideClusters = findingsInsideClusters;
       }
     } catch (e) {
       debugPrint(e.toString());
     }
   }
 
-  Future<void> _fetchPinsToData(
+  Future<void> fetchPins(String uid, LatLngBounds bounds) async {
+    Map<PlantSpecie, List<PlantFinding>> plantFindings = {};
+    await fetchPinsToData(uid, bounds, plantFindings);
+    _plantFindings = plantFindings;
+  }
+
+  Future<void> fetchPinsToData(
     String uid,
     LatLngBounds bounds,
     Map<PlantSpecie, List<PlantFinding>> plantFindings,
@@ -316,12 +232,127 @@ class MapPageState extends State<MapPage> {
       //failed initial query for user
     }
   }
+}
 
-  Future<void> _fetchPins(String uid, LatLngBounds bounds) async {
-    Map<PlantSpecie, List<PlantFinding>> plantFindings = {};
-    await _fetchPinsToData(uid, bounds, plantFindings);
+class MapPage extends StatefulWidget {
+  final bool darkMode;
+
+  const MapPage({super.key, required this.darkMode});
+
+  @override
+  MapPageState createState() => MapPageState();
+}
+
+class MapPageState extends State<MapPage> {
+  final TextEditingController _usernameController = TextEditingController();
+  MapFetcher fetcher = MapFetcher('');
+  List<Marker> _markers = [];
+  final MapController _mapController = MapController();
+  Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
+  Marker _positionMarker = Marker(point: LatLng(0, 0), child: Text(''));
+  double _currentZoom = 0.0;
+  static final double _thresholdZoomForThumbnail = 17.0;
+  static final double _thresholdZoomForPins = 10.5;
+  double _lastZoom = 0.0;
+  LatLng? _currentPosition;
+  final FocusNode _focusNode = FocusNode();
+  bool _canFetch = true;
+  bool _canFetchRelease = true;
+
+  final Location _locationController = Location();
+  @override
+  void initState() {
+    super.initState();
+    _getLocationUpdates().then((_) => _buildPositionMarker());
+    _focusNode.addListener(() {
+      setState(() {}); // Rebuild to reflect focus changes
+    });
+  }
+
+  @override
+  void dispose() {
+    _focusNode.dispose();
+    _usernameController.dispose();
+    super.dispose();
+  }
+
+  void _createClusters() {
+    final clusters = fetcher.getClusters();
+    final findingsInsideClusters = fetcher.getFindingsInsideClusters();
+    bool addSelected = false;
+    if (_markers.contains(_selectedDisplay)) {
+      addSelected = true;
+    }
+    List<Marker> markers = [];
+    markers.add(_positionMarker);
+    for (var cluster in clusters) {
+      markers.add(buildClusterMarker(cluster));
+    }
+    for (var entry in findingsInsideClusters.entries) {
+      for (var pFindingInfo in entry.value) {
+        markers.add(
+          buildMarker(
+            context,
+            pFindingInfo,
+            entry.key,
+            _currentZoom,
+            _thresholdZoomForThumbnail,
+          ),
+        );
+      }
+    }
+    if (addSelected) {
+      markers.add(_selectedDisplay);
+    }
     setState(() {
-      _plantFindings = plantFindings;
+      _markers = markers;
+    });
+  }
+
+  Future<void> _fetch(String username) async {
+    fetcher.setUsername(username);
+    fetcher.fetch(
+      _mapController.camera.visibleBounds,
+      _mapController.camera.center,
+      _currentZoom,
+      _thresholdZoomForPins,
+    );
+  }
+
+  void _createPins() {
+    if (_currentZoom < _thresholdZoomForPins) {
+      _createClusters();
+    } else {
+      _createMarkers();
+    }
+  }
+
+  void _createMarkers() {
+    final plantFindings = fetcher.getPlantFindings();
+    bool addLater = false;
+    if (_markers.contains(_selectedDisplay)) {
+      addLater = true;
+    }
+    List<Marker> markers = [];
+    markers.add(_positionMarker);
+    for (var entry in plantFindings.entries) {
+      for (var pFindingInfo in entry.value) {
+        markers.add(
+          buildMarker(
+            context,
+            pFindingInfo,
+            entry.key,
+            _currentZoom,
+            _thresholdZoomForThumbnail,
+          ),
+        );
+      }
+    }
+    if (addLater) {
+      markers.add(_selectedDisplay);
+    }
+    setState(() {
+      _markers = markers;
     });
   }
 
@@ -367,8 +398,6 @@ class MapPageState extends State<MapPage> {
                 _fetch('').then((_) => _createPins());
               },
               onPointerUp: (event, point) async {
-                print((40.7528 / 0.5).round() * 0.5);
-                print("POINTER UP");
                 if (_canFetchRelease ||
                     (_lastZoom >= _thresholdZoomForPins &&
                         _currentZoom <= _thresholdZoomForPins)) {
@@ -512,7 +541,6 @@ class MapPageState extends State<MapPage> {
     PlantFinding plantFindingInfo,
     PlantSpecie plantSpecie,
   ) {
-    print(plantFindingInfo.location.toString());
     setState(() {
       _markers.remove(_selectedDisplay);
       _selectedDisplay = Marker(
