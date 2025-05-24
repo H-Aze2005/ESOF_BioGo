@@ -38,10 +38,11 @@ class UserService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception("User not logged in");
 
-    final querySnapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .where('uid', isEqualTo: user.uid)
-          .get();
+    final querySnapshot =
+        await FirebaseFirestore.instance
+            .collection('users')
+            .where('uid', isEqualTo: user.uid)
+            .get();
 
     if (querySnapshot.docs.isEmpty) return null;
 
@@ -50,11 +51,12 @@ class UserService {
 
     if (avatarId == null) return null;
 
-    final query = await FirebaseFirestore.instance
-      .collection('avatars')
-      .where('id', isEqualTo: avatarId)
-      .limit(1)
-      .get();
+    final query =
+        await FirebaseFirestore.instance
+            .collection('avatars')
+            .where('id', isEqualTo: avatarId)
+            .limit(1)
+            .get();
 
     if (query.docs.isEmpty) {
       print("No avatar found for id: $avatarId");
@@ -103,10 +105,11 @@ class UserService {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) return [];
 
-    final findingsSnapshot = await FirebaseFirestore.instance
-        .collection('plantFindings')
-        .where('userId', isEqualTo: user.uid)
-        .get();
+    final findingsSnapshot =
+        await FirebaseFirestore.instance
+            .collection('plantFindings')
+            .where('userId', isEqualTo: user.uid)
+            .get();
 
     // Get only the latest finding per species
     Map<String, QueryDocumentSnapshot> latestFindings = {};
@@ -119,9 +122,12 @@ class UserService {
       if (!latestFindings.containsKey(speciesId)) {
         latestFindings[speciesId] = doc;
       } else {
-        final existingData = latestFindings[speciesId]!.data() as Map<String, dynamic>;
+        final existingData =
+            latestFindings[speciesId]!.data() as Map<String, dynamic>;
         final existingTimestamp = existingData['timestamp'];
-        if (timestamp != null && existingTimestamp != null && timestamp.compareTo(existingTimestamp) > 0) {
+        if (timestamp != null &&
+            existingTimestamp != null &&
+            timestamp.compareTo(existingTimestamp) > 0) {
           latestFindings[speciesId] = doc;
         }
       }
@@ -134,10 +140,11 @@ class UserService {
       final findingData = findingDoc.data() as Map<String, dynamic>;
       final speciesId = findingData['plantSpeciesId'];
 
-      final speciesDoc = await FirebaseFirestore.instance
-          .collection('plantSpecies')
-          .doc(speciesId)
-          .get();
+      final speciesDoc =
+          await FirebaseFirestore.instance
+              .collection('plantSpecies')
+              .doc(speciesId)
+              .get();
 
       if (speciesDoc.exists) {
         final speciesData = speciesDoc.data()!;
@@ -346,7 +353,6 @@ class UserService {
       });
     }
   }
-  
 
   Future<int> calculatePointsForSpecies(String scientificName) async {
     final user = FirebaseAuth.instance.currentUser;

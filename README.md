@@ -378,3 +378,7 @@ The demo did not go very smoothly due to lack of preparation. For the following 
 The last sprint went well, a lot of work was done. Some small bugs were identified but all major features were implemented succesfully within the defined timeframe.
 
 ### Final Release
+
+<p align="center" justify="center">
+  <img src="documentation/Final_Release_Beginning.png">
+</p>
