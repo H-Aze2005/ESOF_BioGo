@@ -347,9 +347,9 @@ class MapPageState extends State<MapPage> {
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
+              padding: EdgeInsets.symmetric(
                 horizontal: 12.0,
-                vertical: 32.0,
+                vertical: MediaQuery.of(context).padding.top + 30.0,
               ),
               child: Row(
                 children: [

@@ -20,6 +20,8 @@ class _HomeState extends State<Home> {
   String _sortOption = 'Latest';
   List<Map<String, dynamic>> _filteredSpecies = [];
   bool _wasVisible = false;
+  String _loadingPoints = '...';
+  String _loadingSpecies = '...';
 
   @override
   void initState() {
@@ -102,7 +104,7 @@ class _HomeState extends State<Home> {
                 SizedBox(height:50),
                   // Row for user points and species count
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 30.0, vertical: 8.0),
+                    padding: EdgeInsets.only(left: 30.0, right: 30.0, bottom: 8, top: MediaQuery.of(context).padding.top + 3),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -123,12 +125,17 @@ class _HomeState extends State<Home> {
                               future: UserService.fetchUserPoints(), // Fetch points as a Future<int>
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
-                                  return Text(
-                                    '...', // Show loading text while waiting
-                                    style: GoogleFonts.montserrat(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                  return ShaderMask(
+                                    shaderCallback: (bounds) => const LinearGradient(
+                                      colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                                    ).createShader(bounds),
+                                    child: Text(
+                                      _loadingPoints, // Convert the int to String
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white, // required for ShaderMask
+                                      ),
                                     ),
                                   );
                                 } else if (snapshot.hasError) {
@@ -141,6 +148,7 @@ class _HomeState extends State<Home> {
                                     ),
                                   );
                                 } else {
+                                  _loadingPoints = '${snapshot.data}';
                                   return ShaderMask(
                                     shaderCallback: (bounds) => const LinearGradient(
                                       colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
@@ -176,12 +184,17 @@ class _HomeState extends State<Home> {
                               future: UserService.fetchUserSpeciesCount(), // Fetch species count as a Future<int>
                               builder: (context, snapshot) {
                                 if (snapshot.connectionState == ConnectionState.waiting) {
-                                  return Text(
-                                    '...', // Show loading text while waiting
-                                    style: GoogleFonts.montserrat(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.bold,
-                                      color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
+                                  return ShaderMask(
+                                    shaderCallback: (bounds) => const LinearGradient(
+                                      colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],
+                                    ).createShader(bounds),
+                                    child: Text(
+                                      _loadingSpecies,
+                                      style: GoogleFonts.montserrat(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white, // required for ShaderMask
+                                      ),
                                     ),
                                   );
                                 } else if (snapshot.hasError) {
@@ -194,6 +207,7 @@ class _HomeState extends State<Home> {
                                     ),
                                   );
                                 } else {
+                                  _loadingSpecies = '${snapshot.data}';
                                   return ShaderMask(
                                     shaderCallback: (bounds) => const LinearGradient(
                                       colors: [Color(0xFF307BDD), Color(0xFF5FBF00)],

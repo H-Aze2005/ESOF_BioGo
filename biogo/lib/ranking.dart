@@ -28,7 +28,7 @@ class RankingPageState extends State<RankingPage> {
           ),
           Column(
             children: [
-              const SizedBox(height: 50), // Adds space at the top
+              SizedBox(height: MediaQuery.of(context).padding.top + 45), // Adds space at the top
               Hero(
                 tag: Tags.rankings,
                 child: Column(

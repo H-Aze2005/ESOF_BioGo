@@ -487,7 +487,7 @@ class CameraPageState extends State<CameraPage> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.only(top: 60, bottom: 85),
+            padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 55, bottom: 85),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -499,9 +499,8 @@ class CameraPageState extends State<CameraPage> {
             ),
           ),
 
-          // Top bar with App title and icons
           Positioned(
-            top: 80,
+            top: MediaQuery.of(context).padding.top + 75,
             left: 0,
             right: 0,
             child: Column(
