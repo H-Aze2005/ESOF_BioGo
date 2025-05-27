@@ -58,7 +58,10 @@ class LoginPageState extends State<LoginPage> {
           .get();
 
       if (querySnapshot.docs.isEmpty) {
-        setState(() => usernameError = 'No account with this username.');
+        setState(() {
+          usernameError = 'Invalid username or password.';
+          passwordError = 'Invalid username or password.';
+        });
         return;
       }
 
@@ -84,16 +87,19 @@ class LoginPageState extends State<LoginPage> {
       setState(() {
         switch (e.code) {
           case 'user-not-found':
-            usernameError = 'No account with this username.';
+            usernameError = 'Invalid username or password.';
+            passwordError = 'Invalid username or password.';
             break;
           case 'wrong-password':
-            passwordError = 'Wrong password.';
+            usernameError = 'Invalid username or password.';
+            passwordError = 'Invalid username or password.';
             break;
           case 'invalid-email':
             usernameError = 'Invalid email in account.';
             break;
           default:
-            usernameError = 'An unexpected error occurred: ${e.message}';
+            usernameError = 'Invalid username or password.';
+            passwordError = 'Invalid username or password.';
         }
       });
     } catch (e) {
