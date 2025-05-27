@@ -186,6 +186,19 @@ class _ProfilePageState extends State<ProfilePage> {
       return;
     }
 
+    // Check if email is taken
+    final existing = await FirebaseFirestore.instance
+        .collection('users')
+        .where('email', isEqualTo: newEmail)
+        .get();
+
+    if (existing.docs.isNotEmpty) {
+      setState(() {
+        emailError = 'This email is already taken.';
+      });
+      return;
+    }
+
     final confirmed = await showUpdateConfirmationDialog(
       context: context,
       field: "email",
