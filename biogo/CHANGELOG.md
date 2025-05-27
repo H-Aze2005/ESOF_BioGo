@@ -5,6 +5,7 @@
 - Fixed redirecting between plant marker (in map) and plant page
 - Fixed hamburger menu styling
 - Improved UX when reloading the points in home page
+- Fixed specific error mensagens in logig screen
 
 ## [1.0.3] - 2025-05-23
 ### Added
