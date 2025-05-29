@@ -1,3 +1,4 @@
+import 'package:biogo/widgets/toggle_navigation.dart';
 import 'package:flutter/material.dart';
 import 'weekly_ranking.dart';
 import 'all_time_ranking.dart';
@@ -28,64 +29,24 @@ class RankingPageState extends State<RankingPage> {
           ),
           Column(
             children: [
-              SizedBox(height: MediaQuery.of(context).padding.top + 45), // Adds space at the top
+              SizedBox(height: MediaQuery.of(context).padding.top + 55), // Adds space at the top
               Hero(
                 tag: Tags.rankings,
                 child: Column(
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              _selectedTabIndex = 0; // Switch to "All Time"
-                            });
-                          },
-                          child: Text(
-                            'All Time',
-                            style: TextStyle(
-                              fontSize: 24,
-                              color: _selectedTabIndex == 0 ? Colors.black : Colors.grey[600],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        TextButton(
-                          onPressed: () {
-                            setState(() {
-                              _selectedTabIndex = 1; // Switch to "Weekly"
-                            });
-                          },
-                          child: Text(
-                            'Weekly',
-                            style: TextStyle(
-                              fontSize: 24,
-                              color: _selectedTabIndex == 1 ? Colors.black : Colors.grey[600],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        Container(
-                          width: _selectedTabIndex == 0 ? MediaQuery.of(context).size.width * 0.3 : MediaQuery.of(context).size.width * 0.45,
-                          height: 4,
-                          color: _selectedTabIndex == 0 ? Colors.black : Colors.transparent,
-                        ),
-                        Container(
-                          width: _selectedTabIndex == 0 ? MediaQuery.of(context).size.width * 0.45 : MediaQuery.of(context).size.width * 0.3,
-                          height: 4,
-                          color: _selectedTabIndex == 1 ? Colors.black : Colors.transparent,
-                        ),
-                      ],
+                    ToggleNavigation(
+                      labels: ['All Time', 'Weekly'],
+                      selectedIndex: _selectedTabIndex,
+                      onIndexChanged: (index) {
+                        setState(() {
+                          _selectedTabIndex = index;
+                        });
+                      },
+                      darkMode: widget.darkMode,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 10), // Adds space between the row and the content
 
               // IndexedStack to switch between "All Time" and "Weekly" rankings
               Expanded(
