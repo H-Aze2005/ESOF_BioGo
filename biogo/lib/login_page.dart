@@ -9,7 +9,9 @@ import 'tags.dart';
 import 'forgot_password.dart';
 
 class LoginPage extends StatefulWidget {
-  const LoginPage({super.key});
+  final bool darkMode;
+
+  const LoginPage({super.key, required this.darkMode});
 
   @override
   LoginPageState createState() => LoginPageState();
@@ -124,12 +126,14 @@ class LoginPageState extends State<LoginPage> {
               CustomInput(
                 controller: _usernameController,
                 label: "Username",
+                darkMode: widget.darkMode,
                 errorText: usernameError,
               ),
               const SizedBox(height: 16),
               CustomInput(
                 controller: _passwordController,
                 label: "Password",
+                darkMode: widget.darkMode,
                 obscureText: true,
                 errorText: passwordError,
               ),
