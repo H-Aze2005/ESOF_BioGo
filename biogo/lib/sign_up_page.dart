@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:biogo/main.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'login_page.dart';
 import 'tags.dart';
 
@@ -204,7 +205,7 @@ class SignUpPageState extends State<SignUpPage> {
                             },
                             child: Text(
                               'Log In',
-                              style: TextStyle(
+                              style: GoogleFonts.montserrat(
                                 fontSize: 24,
                                 color: Colors.grey[600],
                               ),
@@ -215,7 +216,7 @@ class SignUpPageState extends State<SignUpPage> {
                             onPressed: () {},
                             child: Text(
                               'Sign Up',
-                              style: TextStyle(
+                              style: GoogleFonts.montserrat(
                                 fontSize: 24,
                                 color: Colors.grey[600],
                               ),

@@ -4,6 +4,7 @@ import 'package:biogo/widgets/submit_button.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'sign_up_page.dart';
 import 'tags.dart';
 import 'forgot_password.dart';
@@ -146,7 +147,7 @@ class LoginPageState extends State<LoginPage> {
                             onPressed: () {},
                             child: Text(
                               'Log In',
-                              style: TextStyle(
+                              style: GoogleFonts.montserrat(
                                 fontSize: 24,
                                 color: Colors.grey[600],
                               ),
@@ -164,7 +165,7 @@ class LoginPageState extends State<LoginPage> {
                             },
                             child: Text(
                               'Sign Up',
-                              style: TextStyle(
+                              style: GoogleFonts.montserrat(
                                 fontSize: 24,
                                 color: Colors.grey[600],
                               ),
@@ -216,9 +217,9 @@ class LoginPageState extends State<LoginPage> {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: Text(
                           'Esqueceu-se da Password?',
-                          style: TextStyle(color: Colors.blue),
+                          style: GoogleFonts.montserrat(color: Colors.blue),
                         ),
                       ),
                     ),

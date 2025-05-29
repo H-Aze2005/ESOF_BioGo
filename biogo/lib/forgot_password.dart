@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'login_page.dart';
 import 'tags.dart';
 
@@ -50,7 +51,7 @@ class ForgotPasswordPage extends StatelessWidget {
                             onPressed: () {},
                             child: Text(
                               'Forgot Password',
-                              style: TextStyle(
+                              style: GoogleFonts.montserrat(
                                 fontSize: 24,
                                 color: Colors.grey[600],
                               ),
@@ -68,7 +69,7 @@ class ForgotPasswordPage extends StatelessWidget {
                             },
                             child: Text(
                               'Log In',
-                              style: TextStyle(
+                              style: GoogleFonts.montserrat(
                                 fontSize: 24,
                                 color: Colors.grey[600],
                               ),
@@ -145,9 +146,9 @@ class ForgotPasswordPage extends StatelessWidget {
                       if (email.isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
-                          content: Text(
-                            'Por favor preenche o email.',
-                          ),
+                            content: Text(
+                              'Por favor preenche o email.',
+                            ),
                           ),
                         );
                       return;
@@ -171,38 +172,38 @@ class ForgotPasswordPage extends StatelessWidget {
                       );
                     } on FirebaseAuthException catch (e) {
                       if (e.code == 'user-not-found') {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                        content: Text(
-                          'Nenhuma conta encontrada com este email.',
-                        ),
-                        ),
-                      );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Nenhuma conta encontrada com este email.',
+                            ),
+                          ),
+                        );
                       } else {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                        content: Text(
-                          'Erro: ${e.message}',
-                        ),
-                        ),
-                      );
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Erro: ${e.message}',
+                            ),
+                          ),
+                        );
                       }
                     }
                     },
                     style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    minimumSize: const Size(double.infinity, 50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10.0),
+                      backgroundColor: Colors.transparent,
+                      minimumSize: const Size(double.infinity, 50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
                     ),
-                    ),
-                    child: const Text(
-                    'Enviar Link de Recuperação',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.white,
-                    ),
+                    child: Text(
+                      'Enviar Link de Recuperação',
+                      style: GoogleFonts.montserrat(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w500,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   ),

@@ -22,7 +22,7 @@ Future<bool> showReauthenticationDialog({
           backgroundColor: darkMode ? const Color(0xFF1F1D47) : Colors.white,
           title: Text(
             "Re-authenticate",
-            style: TextStyle(
+            style: GoogleFonts.montserrat(
               color: darkMode ? Colors.white : Colors.black,
               fontWeight: FontWeight.bold,
             ),

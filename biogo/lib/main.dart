@@ -2,6 +2,7 @@ import 'package:biogo/services/user_service.dart';
 import 'package:biogo/widgets/hamburger_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'firebase_options.dart';
 import 'login_page.dart';
 import 'home.dart';
@@ -159,7 +160,7 @@ class MainScreenState extends State<MainScreen> {
                   ),
                   Text(
                     'BioGO',
-                    style: TextStyle(
+                    style: GoogleFonts.montserrat(
                       fontSize: 24,
                       fontWeight: FontWeight.bold,
                       color: darkMode ? Colors.white : Color(0xFF1A1A4B),

@@ -589,7 +589,7 @@ class CameraPageState extends State<CameraPage> {
                                     alignment: Alignment.center,
                                     child: Text(
                                       '${photoGallery.length}',
-                                      style: TextStyle(
+                                      style: GoogleFonts.montserrat(
                                         fontSize: 16,
                                         color: Colors.white,
                                         fontWeight: FontWeight.bold,
@@ -719,10 +719,10 @@ class CameraPageState extends State<CameraPage> {
                                 ),
                                 child: Text(
                                   'Identificar',
-                                  style: TextStyle(
+                                  style: GoogleFonts.montserrat(
                                     fontSize: 20, // slightly smaller text helps too
                                     color: Colors.white,
-                                    fontWeight: FontWeight.w900,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                               ),
