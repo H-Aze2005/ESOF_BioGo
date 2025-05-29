@@ -29,6 +29,11 @@ class _AuthPageState extends State<AuthPage> {
             width: double.infinity,
             decoration: const BoxDecoration(color: Colors.white),
           ),
+          Positioned(
+            bottom: 0,
+            right: 0,
+            child: Image.asset('public/blob.png'),
+          ),
           Column(
             children: [
               SizedBox(height: MediaQuery.of(context).padding.top + 64),
@@ -61,7 +66,7 @@ class _AuthPageState extends State<AuthPage> {
 
               Expanded(
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 100),
+                  duration: const Duration(milliseconds: 150),
                   transitionBuilder: (child, animation) {
                     return FadeTransition(
                       opacity: animation,
