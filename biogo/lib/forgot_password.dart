@@ -1,7 +1,7 @@
+import 'package:biogo/auth_page.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'login_page.dart';
 import 'tags.dart';
 
 class ForgotPasswordPage extends StatelessWidget {
@@ -63,7 +63,7 @@ class ForgotPasswordPage extends StatelessWidget {
                               Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => LoginPage(),
+                                  builder: (context) => AuthPage(),
                                 ),
                               );
                             },
@@ -168,7 +168,7 @@ class ForgotPasswordPage extends StatelessWidget {
                       // Redirect to the login page
                       Navigator.pushReplacement(
                         context,
-                        MaterialPageRoute(builder: (context) => LoginPage()),
+                        MaterialPageRoute(builder: (context) => AuthPage()),
                       );
                     } on FirebaseAuthException catch (e) {
                       if (e.code == 'user-not-found') {
