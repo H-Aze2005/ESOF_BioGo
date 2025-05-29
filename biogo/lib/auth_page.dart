@@ -23,6 +23,7 @@ class _AuthPageState extends State<AuthPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           Container(
@@ -34,51 +35,64 @@ class _AuthPageState extends State<AuthPage> {
             right: 0,
             child: Image.asset('public/blob.png'),
           ),
-          Column(
-            children: [
-              SizedBox(height: MediaQuery.of(context).padding.top + 64),
-              Hero(
-                tag: Tags.logo,
-                child: Image.asset(
-                  'public/BioGoLogo.png',
-                  width: 200,
-                  height: 200,
-                ),
-              ),
-              const SizedBox(height: 32),
-              Hero(
-                tag: Tags.logSign,
-                child: Column(
-                  children: [
-                    ToggleNavigation(
-                      labels: ['Log In', 'Sign Up'],
-                      selectedIndex: isLogin ? 0 : 1,
-                      onIndexChanged: (index) {
-                        setState(() {
-                          isLogin = index == 0;
-                        });
-                      },
-                      darkMode: false,
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  physics: const ClampingScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    child: IntrinsicHeight(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 64),
+                          Hero(
+                            tag: Tags.logo,
+                            child: Image.asset(
+                              'public/BioGoLogo.png',
+                              width: 200,
+                              height: 200,
+                            ),
+                          ),
+                          const SizedBox(height: 32),
+                          Hero(
+                            tag: Tags.logSign,
+                            child: Column(
+                              children: [
+                                ToggleNavigation(
+                                  labels: ['Log In', 'Sign Up'],
+                                  selectedIndex: isLogin ? 0 : 1,
+                                  onIndexChanged: (index) {
+                                    setState(() {
+                                      isLogin = index == 0;
+                                    });
+                                  },
+                                  darkMode: false,
+                                ),
+                              ],
+                            ),
+                          ),
+                          Expanded(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 150),
+                              transitionBuilder: (child, animation) {
+                                return FadeTransition(
+                                  opacity: animation,
+                                  child: child,
+                                );
+                              },
+                              child: isLogin
+                                  ? const LoginPage(key: ValueKey('Login'))
+                                  : const SignUpPage(key: ValueKey('SignUp')),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ],
-                ),
-              ),
-
-              Expanded(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 150),
-                  transitionBuilder: (child, animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: child,
-                    );
-                  },
-                  child: isLogin
-                      ? const LoginPage(key: ValueKey('Login'))
-                      : const SignUpPage(key: ValueKey('SignUp')),
-                ),
-              ),
-            ],
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),
