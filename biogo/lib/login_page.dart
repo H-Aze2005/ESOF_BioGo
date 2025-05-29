@@ -4,7 +4,7 @@ import 'package:biogo/widgets/submit_button.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'sign_up_page.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'tags.dart';
 import 'forgot_password.dart';
 
@@ -109,121 +109,36 @@ class LoginPageState extends State<LoginPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(color: Colors.white),
-          ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: Image.asset('public/blob.png'),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Hero(
-                  tag: Tags.logo,
-                  child: Image.asset(
-                    'public/BioGoLogo.png',
-                    width: 200,
-                    height: 200,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Hero(
-                  tag: Tags.logSign,
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          TextButton(
-                            onPressed: () {},
-                            child: Text(
-                              'Log In',
-                              style: TextStyle(
-                                fontSize: 24,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => SignUpPage(),
-                                ),
-                              );
-                            },
-                            child: Text(
-                              'Sign Up',
-                              style: TextStyle(
-                                fontSize: 24,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Container(
-                            width: MediaQuery.of(context).size.width * 0.4,
-                            height: 4,
-                            color: Colors.black,
-                          ),
-                          Container(
-                            width: MediaQuery.of(context).size.width * 0.4,
-                            height: 4,
-                            color: Colors.transparent,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                CustomInput(
-                  controller: _usernameController,
-                  label: "Username",
-                  errorText: usernameError,
-                ),
-                const SizedBox(height: 16),
-                CustomInput(
-                  controller: _passwordController,
-                  label: "Password",
-                  obscureText: true,
-                  errorText: passwordError,
-                ),
-                Row(
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ForgotPasswordPage(),
-                            ),
-                          );
-                        },
-                        child: const Text(
-                          'Esqueceu-se da Password?',
-                          style: TextStyle(color: Colors.blue),
-                        ),
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
+    return Stack(
+      children: [
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(color: Colors.transparent),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              const SizedBox(height: 32),
+              CustomInput(
+                controller: _usernameController,
+                label: "Username",
+                errorText: usernameError,
+              ),
+              const SizedBox(height: 16),
+              CustomInput(
+                controller: _passwordController,
+                label: "Password",
+                obscureText: true,
+                errorText: passwordError,
+              ),
+              Row(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -231,21 +146,35 @@ class LoginPageState extends State<LoginPage> {
                           ),
                         );
                       },
-                      child: Image.asset('public/arrow-up-right.png'),
+                      child: Text(
+                        'Esqueceu-se da Password?',
+                        style: GoogleFonts.montserrat(color: Colors.blue),
+                      ),
                     ),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                SubmitButton(
-                  label: "Log In",
-                  onPressed: _logIn,
-                  tag: Tags.logButton
-                ),
-              ],
-            ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => ForgotPasswordPage(),
+                        ),
+                      );
+                    },
+                    child: Image.asset('public/arrow-up-right.png'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              SubmitButton(
+                label: "Log In",
+                onPressed: _logIn,
+                tag: Tags.logButton
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

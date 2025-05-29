@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:location/location.dart';
 import 'dart:math';
@@ -491,7 +492,7 @@ class MapPageState extends State<MapPage> {
                                 ),
                         hintStyle:
                             widget.darkMode
-                                ? TextStyle(color: Colors.grey[500])
+                                ? GoogleFonts.montserrat(color: Colors.grey[500])
                                 : null,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
@@ -524,7 +525,7 @@ class MapPageState extends State<MapPage> {
                       ),
                       style:
                           widget.darkMode
-                              ? TextStyle(color: Colors.white)
+                              ? GoogleFonts.montserrat(color: Colors.white)
                               : null,
                     ),
                   ),
@@ -601,13 +602,13 @@ class MapPageState extends State<MapPage> {
                   children: [
                     Text(
                       plantSpecie.commonName,
-                      style: TextStyle(fontSize: 16, color: Colors.black),
+                      style: GoogleFonts.montserrat(fontSize: 16, color: Colors.black),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       plantSpecie.scientificName,
-                      style: TextStyle(fontSize: 12, color: Colors.black),
+                      style: GoogleFonts.montserrat(fontSize: 12, color: Colors.black),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -681,7 +682,7 @@ class MapPageState extends State<MapPage> {
                   overflow: TextOverflow.ellipsis,
                   maxLines: 1,
                   cluster.quantity.toString(),
-                  style: TextStyle(
+                  style: GoogleFonts.montserrat(
                     color: Colors.white,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

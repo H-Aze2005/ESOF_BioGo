@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class PlantPage extends StatefulWidget {
   final Map<String, dynamic> plant;
@@ -215,7 +216,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
           // Title
           Text(
             plant['commonName'].toString().replaceAll(RegExp('\\\n'), ''),
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)),
+            style: GoogleFonts.montserrat(fontSize: 24, fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)),
           ),
           const SizedBox(height: 16),
 
@@ -246,15 +247,15 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
               child: MarkdownBody(
                 data: plant['description'],
                 styleSheet: MarkdownStyleSheet(
-                  p: TextStyle(
+                  p: GoogleFonts.montserrat(
                     fontSize: 16,
                     color: widget.darkMode ? const Color.fromRGBO(225, 225, 225, 1) : Colors.black87,
                   ),
-                  strong: TextStyle(
+                  strong: GoogleFonts.montserrat(
                     fontWeight: FontWeight.bold,
                     color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0),
                   ),
-                  em: TextStyle(
+                  em: GoogleFonts.montserrat(
                     fontStyle: FontStyle.italic,
                     color: widget.darkMode ? Colors.white70 : Colors.black54,
                   ),
@@ -272,9 +273,9 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: Colors.grey)),
+        Text(label, style: GoogleFonts.montserrat(color: Colors.grey)),
         const SizedBox(height: 4),
-        Text(value, style: TextStyle(fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0))),
+        Text(value, style: GoogleFonts.montserrat(fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0))),
       ],
     );
   }
@@ -284,7 +285,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(label, style: const TextStyle(color: Colors.grey)),
+        Text(label, style: GoogleFonts.montserrat(color: Colors.grey)),
         const SizedBox(height: 4),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -294,7 +295,7 @@ class _PlantDetailSectionState extends State<PlantDetailSection> {
               const SizedBox(width: 4),
               Text(
                 value,
-                style: TextStyle(fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)),
+                style: GoogleFonts.montserrat(fontWeight: FontWeight.bold, color: widget.darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0)),
               ),
             ],
           ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class MenuWidget extends StatelessWidget {
   final int selectedIndex;
@@ -94,7 +95,7 @@ class MenuWidget extends StatelessWidget {
                         opacity: isSelected ? 1.0 : 0.0, // Smooth fade in/out
                         child: Text(
                           labels[index],
-                          style: TextStyle(
+                          style: GoogleFonts.montserrat(
                             // color: const Color.fromARGB(255, 32, 30, 80),
                             // color: Colors.white,
                             color: darkMode ? Colors.white : const Color.fromARGB(255, 32, 30, 80),

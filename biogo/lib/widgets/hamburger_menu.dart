@@ -1,6 +1,7 @@
-import 'package:biogo/login_page.dart';
+import 'package:biogo/auth_page.dart';
 import 'package:biogo/profile.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class HamburgerMenu extends StatefulWidget {
   final bool darkMode;
@@ -47,7 +48,7 @@ class HamburgerMenuState extends State<HamburgerMenu> {
                       ),
                       Text(
                         'BioGO',
-                        style: TextStyle(
+                        style: GoogleFonts.montserrat(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
                           color: widget.darkMode ? Colors.white : Color(0xFF1A1A4B),
@@ -75,7 +76,7 @@ class HamburgerMenuState extends State<HamburgerMenu> {
                     SizedBox(width: 15),
                     Text(
                       widget.username,
-                      style: TextStyle(
+                      style: GoogleFonts.montserrat(
                         color: widget.darkMode ? Colors.white : Color(0xFF1A1A4B),
                       ),
                     ),
@@ -124,7 +125,7 @@ class HamburgerMenuState extends State<HamburgerMenu> {
                   SizedBox(width: 10),
                   Text(
                     'Logout',
-                    style: TextStyle(
+                    style: GoogleFonts.montserrat(
                       color: widget.darkMode ? Colors.white70 : Colors.black54,
                       fontSize: 28,
                     ),
@@ -134,7 +135,7 @@ class HamburgerMenuState extends State<HamburgerMenu> {
               onTap: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => LoginPage())
+                  MaterialPageRoute(builder: (context) => AuthPage())
                 );
               },
             ),
@@ -149,7 +150,7 @@ class HamburgerMenuState extends State<HamburgerMenu> {
                 SizedBox(width: 5),
                 Text(
                   '2025',
-                  style: TextStyle(
+                  style: GoogleFonts.montserrat(
                     color: widget.darkMode ? Colors.white70 : Colors.black54,
                     fontSize: 16,
                   ),

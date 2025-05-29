@@ -253,7 +253,7 @@ class _HomeState extends State<Home> {
                             style: GoogleFonts.montserrat(fontSize: 14),
                             decoration: InputDecoration(
                               hintText: 'Search...',
-                              hintStyle: widget.darkMode ? TextStyle(color: Colors.grey[500]) : null,
+                              hintStyle: widget.darkMode ? GoogleFonts.montserrat(color: Colors.grey[500]) : null,
                               prefixIcon: Icon(Icons.search, size: 22, color: widget.darkMode ? Colors.grey[500] : const Color.fromARGB(255, 131, 131, 131)),
                               border: InputBorder.none,
                               contentPadding: EdgeInsets.symmetric(vertical: 14),
