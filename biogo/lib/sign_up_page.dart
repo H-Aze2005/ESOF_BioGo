@@ -7,7 +7,9 @@ import 'package:biogo/main.dart';
 import 'tags.dart';
 
 class SignUpPage extends StatefulWidget {
-  const SignUpPage({super.key});
+  final bool darkMode;
+
+  const SignUpPage({super.key, required this.darkMode});
 
   @override
   SignUpPageState createState() => SignUpPageState();
@@ -175,12 +177,14 @@ class SignUpPageState extends State<SignUpPage> {
                 controller: _emailController,
                 label: "Email",
                 errorText: emailError,
+                darkMode: widget.darkMode,
               ),
               const SizedBox(height: 16),
               CustomInput(
                 controller: _usernameController,
                 label: "Username",
                 errorText: usernameError,
+                darkMode: widget.darkMode,
               ),
               const SizedBox(height: 16),
               CustomInput(
@@ -188,6 +192,7 @@ class SignUpPageState extends State<SignUpPage> {
                 label: "Password",
                 obscureText: true,
                 errorText: passwordError,
+                darkMode: widget.darkMode,
               ),
               const SizedBox(height: 16),
               CustomInput(
@@ -195,6 +200,7 @@ class SignUpPageState extends State<SignUpPage> {
                 label: "Confirm Password",
                 obscureText: true,
                 errorText: confirmPasswordError,
+                darkMode: widget.darkMode,
               ),
               const SizedBox(height: 16),
               SubmitButton(

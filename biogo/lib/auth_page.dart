@@ -22,13 +22,15 @@ class _AuthPageState extends State<AuthPage> {
 
   @override
   Widget build(BuildContext context) {
+    final darkMode = MediaQuery.of(context).platformBrightness == Brightness.dark;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
       body: Stack(
         children: [
           Container(
             width: double.infinity,
-            decoration: const BoxDecoration(color: Colors.white),
+            decoration: BoxDecoration(color: darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white),
           ),
           Positioned(
             bottom: 0,
@@ -67,7 +69,7 @@ class _AuthPageState extends State<AuthPage> {
                                       isLogin = index == 0;
                                     });
                                   },
-                                  darkMode: false,
+                                  darkMode: darkMode,
                                 ),
                               ],
                             ),
@@ -82,8 +84,8 @@ class _AuthPageState extends State<AuthPage> {
                                 );
                               },
                               child: isLogin
-                                  ? const LoginPage(key: ValueKey('Login'))
-                                  : const SignUpPage(key: ValueKey('SignUp')),
+                                  ? LoginPage(key: const ValueKey('Login'), darkMode: darkMode)
+                                  : SignUpPage(key: ValueKey('SignUp'), darkMode: darkMode),
                             ),
                           ),
                         ],
