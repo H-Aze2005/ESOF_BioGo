@@ -1,5 +1,6 @@
 import 'package:biogo/widgets/custom_input.dart';
 import 'package:biogo/widgets/submit_button.dart';
+import 'package:biogo/widgets/toggle_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,6 +24,8 @@ class SignUpPageState extends State<SignUpPage> {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  int _selectedTabIndex = 1;
 
   String? emailError;
   String? usernameError;
@@ -191,53 +194,19 @@ class SignUpPageState extends State<SignUpPage> {
                   tag: Tags.logSign,
                   child: Column(
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          TextButton(
-                            onPressed: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => LoginPage(),
-                                ),
-                              );
-                            },
-                            child: Text(
-                              'Log In',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 24,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          TextButton(
-                            onPressed: () {},
-                            child: Text(
-                              'Sign Up',
-                              style: GoogleFonts.montserrat(
-                                fontSize: 24,
-                                color: Colors.grey[600],
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Container(
-                            width: MediaQuery.of(context).size.width * 0.4,
-                            height: 4,
-                            color: Colors.transparent,
-                          ),
-                          Container(
-                            width: MediaQuery.of(context).size.width * 0.4,
-                            height: 4,
-                            color: Colors.black,
-                          ),
-                        ],
+                      ToggleNavigation(
+                        labels: ['Log In', 'Sign Up'],
+                        selectedIndex: _selectedTabIndex,
+                        onIndexChanged: (index) {
+                          if (index == 0) {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(builder: (context) => const LoginPage()),
+                            );
+                          }
+                          setState(() => _selectedTabIndex = index);
+                        },
+                        darkMode: false,
                       ),
                     ],
                   ),
