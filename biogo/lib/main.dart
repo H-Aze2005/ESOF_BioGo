@@ -1,10 +1,10 @@
+import 'package:biogo/auth_page.dart';
 import 'package:biogo/services/user_service.dart';
 import 'package:biogo/widgets/hamburger_menu.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'firebase_options.dart';
-import 'login_page.dart';
 import 'home.dart';
 import 'map.dart';
 import 'camera.dart';
@@ -39,7 +39,7 @@ class MyApp extends StatelessWidget {
           } else if (snapshot.hasData && snapshot.data == true) {
             return MainScreen(); // User is logged in
           } else {
-            return LoginPage(); // User is not logged in
+            return AuthPage(); // User is not logged in
           }
         },
       ),

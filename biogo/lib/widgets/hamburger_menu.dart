@@ -1,4 +1,4 @@
-import 'package:biogo/login_page.dart';
+import 'package:biogo/auth_page.dart';
 import 'package:biogo/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -135,7 +135,7 @@ class HamburgerMenuState extends State<HamburgerMenu> {
               onTap: () {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => LoginPage())
+                  MaterialPageRoute(builder: (context) => AuthPage())
                 );
               },
             ),

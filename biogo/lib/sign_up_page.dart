@@ -1,12 +1,9 @@
 import 'package:biogo/widgets/custom_input.dart';
 import 'package:biogo/widgets/submit_button.dart';
-import 'package:biogo/widgets/toggle_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:biogo/main.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'login_page.dart';
 import 'tags.dart';
 
 class SignUpPage extends StatefulWidget {
@@ -24,8 +21,6 @@ class SignUpPageState extends State<SignUpPage> {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
-  int _selectedTabIndex = 1;
 
   String? emailError;
   String? usernameError;
@@ -164,90 +159,58 @@ class SignUpPageState extends State<SignUpPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        children: [
-          Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(color: Colors.white),
+    return Stack(
+      children: [
+        Container(
+          width: double.infinity,
+          decoration: const BoxDecoration(color: Colors.white),
+        ),
+        Positioned(
+          bottom: 0,
+          right: 0,
+          child: Image.asset('public/blob.png'),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              const SizedBox(height: 32),
+              CustomInput(
+                controller: _emailController,
+                label: "Email",
+                errorText: emailError,
+              ),
+              const SizedBox(height: 16),
+              CustomInput(
+                controller: _usernameController,
+                label: "Username",
+                errorText: usernameError,
+              ),
+              const SizedBox(height: 16),
+              CustomInput(
+                controller: _passwordController,
+                label: "Password",
+                obscureText: true,
+                errorText: passwordError,
+              ),
+              const SizedBox(height: 16),
+              CustomInput(
+                controller: _confirmPasswordController,
+                label: "Confirm Password",
+                obscureText: true,
+                errorText: confirmPasswordError,
+              ),
+              const SizedBox(height: 16),
+              SubmitButton(
+                label: "Sign Up",
+                onPressed: _signUp,
+                tag: Tags.logButton
+              ),
+            ],
           ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: Image.asset('public/blob.png'),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Hero(
-                  tag: Tags.logo,
-                  child: Image.asset(
-                    'public/BioGoLogo.png',
-                    width: 200,
-                    height: 200,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                Hero(
-                  tag: Tags.logSign,
-                  child: Column(
-                    children: [
-                      ToggleNavigation(
-                        labels: ['Log In', 'Sign Up'],
-                        selectedIndex: _selectedTabIndex,
-                        onIndexChanged: (index) {
-                          if (index == 0) {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => const LoginPage()),
-                            );
-                          }
-                          setState(() => _selectedTabIndex = index);
-                        },
-                        darkMode: false,
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 32),
-                CustomInput(
-                  controller: _emailController,
-                  label: "Email",
-                  errorText: emailError,
-                ),
-                const SizedBox(height: 16),
-                CustomInput(
-                  controller: _usernameController,
-                  label: "Username",
-                  errorText: usernameError,
-                ),
-                const SizedBox(height: 16),
-                CustomInput(
-                  controller: _passwordController,
-                  label: "Password",
-                  obscureText: true,
-                  errorText: passwordError,
-                ),
-                const SizedBox(height: 16),
-                CustomInput(
-                  controller: _confirmPasswordController,
-                  label: "Confirm Password",
-                  obscureText: true,
-                  errorText: confirmPasswordError,
-                ),
-                const SizedBox(height: 16),
-                SubmitButton(
-                  label: "Sign Up",
-                  onPressed: _signUp,
-                  tag: Tags.logButton
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
