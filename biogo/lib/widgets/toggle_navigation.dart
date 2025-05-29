@@ -1,4 +1,3 @@
-// toggle_navigation.dart
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -18,7 +17,6 @@ class ToggleNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final backgroundColor = darkMode ? const Color.fromRGBO(32, 30, 80, 1.0) : Colors.white;
     final selectedColor = darkMode ? Colors.white : const Color.fromRGBO(32, 30, 80, 1.0);
     final unselectedColor = darkMode ? Colors.grey[400]! : Colors.grey[600]!;
 
