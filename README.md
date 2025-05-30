@@ -59,7 +59,7 @@ Business modeling in software development involves defining the product's vision
 
 #### Key Dependencies (APIs Required)
   - PlantNet API - For plant identification and species recognition.
-  - OpenAI API - For dynamic educational content tailored to users needs.
+  - Gemini API - For dynamic educational content tailored to users needs.
   - OpenStreetMaps - To display a map and rgeolocate plant identifications.
   - Firebase - To manage user accounts securely and for storing collected plant data and user progress.
 
@@ -295,10 +295,19 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
-- The current vertical prototype consists of a simple Login and Sign Up screen, lacking any kind of verification on or functionality on the sign up page, but already having a functional firebase user verification, and an temporary page where the user is capable of submitting image files from the phone's camera roll to the PlantNet API, which then returns the plant's name if a plant was identified in the submitted photo.
+Our vertical prototype has all major features implemented:
+ - Authentication pages (Login and Signup)
+ - Home page with all plants identifies and plant pages with descriptions
+ - Plant Identification using the phone's camera
+ - Map with geolocation of all the species collected by the user
+ - Rankings page with all time and weekly rankings
+ - Profile edit page to change avatar, username, email and password
 
 <p align="center" justify="center">
-  <img src="documentation/VerticalPrototype2.gif" width="200px">
+  <img src="documentation/home.gif" width="200px">
+  <img src="documentation/camera.gif" width="200px">
+  <img src="documentation/map.gif" width="200px">
+  <img src="documentation/ranking.jpeg" width="200px">
 </p>
 
 ## Project management
