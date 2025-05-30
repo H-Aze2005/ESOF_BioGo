@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,6 +16,17 @@ class PlantSpecie {
     commonName = c;
     scientificName = s;
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PlantSpecie &&
+          runtimeType == other.runtimeType &&
+          commonName == other.commonName &&
+          scientificName == other.scientificName;
+
+  @override
+  int get hashCode => commonName.hashCode ^ scientificName.hashCode;
 }
 
 class PlantFinding {
@@ -52,12 +64,14 @@ class Cluster {
 }
 
 class MapFetcher {
+  FirebaseFirestore firestoreInstance;
   Map<PlantSpecie, List<PlantFinding>> _plantFindings = {};
   Map<PlantSpecie, List<PlantFinding>> _findingsInsideClusters = {};
   List<Cluster> _clusters = [];
   String _username = '';
+  String _uid;
 
-  MapFetcher(this._username);
+  MapFetcher(this._username, this._uid, this.firestoreInstance);
 
   void setUsername(String newUsername) {
     this._username = newUsername;
@@ -98,15 +112,11 @@ class MapFetcher {
       bounds.west = lngCenter - 20;
     }
     //_selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
-    final user = FirebaseAuth.instance.currentUser;
-    if (user == null) {
-      return;
-    }
     if (_username.isEmpty) {
-      uid = user.uid;
+      uid = _uid;
     } else {
       final usernameQuery =
-          await FirebaseFirestore.instance
+          await firestoreInstance
               .collection('users')
               .where('username', isEqualTo: _username)
               .get();
@@ -126,7 +136,7 @@ class MapFetcher {
     Map<PlantSpecie, List<PlantFinding>> findingsInsideClusters = {};
     try {
       final querySnapshot =
-          await FirebaseFirestore.instance
+          await firestoreInstance
               .collection('plantFindingClusters')
               .where('userId', isEqualTo: uid)
               .where('lat', isGreaterThan: bounds.south)
@@ -180,7 +190,7 @@ class MapFetcher {
   ) async {
     try {
       final querySnapshot =
-          await FirebaseFirestore.instance
+          await firestoreInstance
               .collection('plantFindings')
               .where('userId', isEqualTo: uid)
               .where('lat', isGreaterThanOrEqualTo: bounds.south)
@@ -209,7 +219,7 @@ class MapFetcher {
 
             final speciesId = findingData['plantSpeciesId'];
             final speciesDoc =
-                await FirebaseFirestore.instance
+                await firestoreInstance
                     .collection('plantSpecies')
                     .doc(speciesId)
                     .get();
@@ -246,7 +256,13 @@ class MapPage extends StatefulWidget {
 
 class MapPageState extends State<MapPage> {
   final TextEditingController _usernameController = TextEditingController();
-  MapFetcher fetcher = MapFetcher('');
+  MapFetcher fetcher = MapFetcher(
+    '',
+    FirebaseAuth.instance.currentUser == null
+        ? ''
+        : FirebaseAuth.instance.currentUser!.uid,
+    FirebaseFirestore.instance,
+  );
   List<Marker> _markers = [];
   final MapController _mapController = MapController();
   Marker _selectedDisplay = Marker(point: LatLng(0, 0), child: Text(''));
@@ -492,7 +508,9 @@ class MapPageState extends State<MapPage> {
                                 ),
                         hintStyle:
                             widget.darkMode
-                                ? GoogleFonts.montserrat(color: Colors.grey[500])
+                                ? GoogleFonts.montserrat(
+                                  color: Colors.grey[500],
+                                )
                                 : null,
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
@@ -602,13 +620,19 @@ class MapPageState extends State<MapPage> {
                   children: [
                     Text(
                       plantSpecie.commonName,
-                      style: GoogleFonts.montserrat(fontSize: 16, color: Colors.black),
+                      style: GoogleFonts.montserrat(
+                        fontSize: 16,
+                        color: Colors.black,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     Text(
                       plantSpecie.scientificName,
-                      style: GoogleFonts.montserrat(fontSize: 12, color: Colors.black),
+                      style: GoogleFonts.montserrat(
+                        fontSize: 12,
+                        color: Colors.black,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
