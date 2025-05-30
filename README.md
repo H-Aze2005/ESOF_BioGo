@@ -295,13 +295,16 @@ In this subsection please describe which feature, or part of it, you have implem
 At this phase, instead of a complete user story, you can simply implement a small part of a feature that demonstrates thay you can use the technology, for example, show a screen with the app credits (name and authors).
 -->
 
-Our vertical prototype has all major features implemented:
- - Authentication pages (Login and Signup)
- - Home page with all plants identifies and plant pages with descriptions
- - Plant Identification using the phone's camera
- - Map with geolocation of all the species collected by the user
- - Rankings page with all time and weekly rankings
- - Profile edit page to change avatar, username, email and password
+Our vertical prototype includes all core features necessary to demonstrate the full user experience:
+
+ - **Authentication:** Seamless login and signup flows.
+ - **Home Page:** Displays all identified plants with individual plant detail pages.
+ - **Plant Identification:** Users can identify plants using their phone's camera.
+ - **Interactive Map:** Visualizes the geolocation of all species collected by the user.
+ - **Rankings:** View all-time and weekly rankings based on user contributions.
+ - **Profile Management:** Easily update avatar, username, email, and password from the profile edit page.
+
+
 
 <p align="center" justify="center">
   <img src="documentation/home.gif" width="200px">
