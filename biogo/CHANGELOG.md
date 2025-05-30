@@ -6,6 +6,9 @@
 - Fixed hamburger menu styling
 - Improved UX when reloading the points in home page
 - Fixed specific error mensagens in login screen
+- Changed all text to montserrat
+- Fixed styling of toggle button in Auth page and Ranking
+- Fixed can't change email to some as other user
 
 ## [1.0.3] - 2025-05-23
 ### Added
