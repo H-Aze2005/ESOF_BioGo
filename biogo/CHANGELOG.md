@@ -9,6 +9,8 @@
 - Changed all text to montserrat
 - Fixed styling of toggle button in Auth page and Ranking
 - Fixed can't change email to some as other user
+- Reworked how map clusters are drawn
+- Fixed fetching pins creating multiple instances of the same plant species
 
 ## [1.0.3] - 2025-05-23
 ### Added
